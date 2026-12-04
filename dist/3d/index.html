@@ -12,6 +12,7 @@
   <script type="module" src="terrain.js"></script>
 </head>
 <body class="terrain-page">
+  <a class="terrain-skip" href="#terrain-panel">К параметрам карты</a>
   <header class="top">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 24l7-14 5 8 4-11 8 17H4zM10 24l6-6 4 6"/></svg></div>
@@ -52,7 +53,7 @@
       </div>
     </section>
 
-    <aside class="terrain-panel" aria-label="Управление отображением и данные ячейки">
+    <aside class="terrain-panel" id="terrain-panel" tabindex="-1" aria-label="Управление отображением и данные ячейки">
       <section class="panel-section">
         <h2>Отображение</h2>
         <p class="terrain-help">Перетаскивай карту для вращения. Колесо или щипок меняют масштаб.</p>

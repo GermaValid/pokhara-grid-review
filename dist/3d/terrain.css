@@ -228,3 +228,56 @@
   .terrain-page .brand p { font-size: .72rem; }
   .terrain-page .map-versions a { padding-inline: 5px; }
 }
+
+/* Consistent Sky Blue controls and reading surfaces. */
+.terrain-page{--ink:#1d2732;--muted:#526373;--line:#dce5ed;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI Variable","Segoe UI",Arial,sans-serif;background:#f5f8fc;color:var(--ink);accent-color:#416e97}
+.terrain-page ::selection{background:#b8d7ed;color:#173b59}
+.terrain-page .top{background:#1b344a;color:#f5f9fd;border-bottom-color:#34556f}
+.terrain-page .brand-mark{background:#d5e7f4;color:#214d6b}
+.terrain-page .brand p{color:#d8e6f0}
+.terrain-page .map-versions{border-color:#52728b}
+.terrain-page .map-versions a{color:#e9f2f9}
+.terrain-page .map-versions a[aria-current=page]{background:#d6e8f5;color:#214561}
+.terrain-page .map-versions a:hover{background:#315571}
+.terrain-page .map-versions a[aria-current=page]:hover{background:#d6e8f5}
+.terrain-page .terrain-stage{background:#edf4fa}
+.terrain-page .terrain-panel{background:#f9fbfe;border-color:#dbe5ed}
+.terrain-page .map-heading p,.terrain-page .terrain-help,.terrain-page .terrain-meta p{color:#526373}
+.terrain-page .terrain-message{border-color:#dbe5ed;border-radius:12px;color:#294a63}
+.terrain-page .terrain-legend{border-color:#dbe5ed;border-radius:12px;color:#294a63}
+.terrain-page .terrain-tooltip{background:#1f425e}
+.terrain-page .terrain-controls button{border-color:#ccdeeb;color:#245573;border-radius:10px}
+.terrain-page .terrain-controls button:hover:enabled{background:#e8f2f9}
+.terrain-page #north-arrow{fill:#4a82aa;stroke:#245d85}
+.terrain-page .panel-section+.panel-section,.terrain-page .terrain-meta{border-color:#dbe5ed}
+.terrain-page .view-options{background:#eaf1f7;border-color:#dbe5ed;border-radius:11px}
+.terrain-page .view-options button{color:#2c536f;border-radius:8px}
+.terrain-page .view-options button[aria-pressed=true]{background:#305e82;color:white}
+.terrain-page .view-options button[aria-pressed=false]:hover:enabled{background:#dbeaf6}
+.terrain-page .height-control,.terrain-page .cell-search{color:#345771}
+.terrain-page .height-control input{accent-color:#416e97}
+.terrain-page .cell-search input{border-color:#cadae7;color:#213e56}
+.terrain-page .cell-search button{background:#305e82;border-color:#305e82}
+.terrain-page .cell-search button:hover:enabled{background:#234e71}
+.terrain-page .terrain-details{border-color:#dbe5ed;border-radius:13px}
+.terrain-page .terrain-metrics div{background:#edf4fa}
+.terrain-page .terrain-metrics dt,.terrain-page .selected-class{color:#526373}
+.terrain-page .selected-heading button{color:#305e82}
+.terrain-page .selected-heading button:hover{background:#e8f2f9}
+.terrain-page .terrain-meta a{color:#245d85}
+.terrain-page :is(a,button,input,summary):focus-visible{outline:3px solid #4b91c5;outline-offset:3px}
+.terrain-skip{position:fixed;top:10px;left:10px;z-index:1100;padding:10px 15px;border-radius:9px;background:#fff;color:#1c4b70;text-decoration:none;transform:translateY(-160%)}
+.terrain-skip:focus{transform:none}
+@media (pointer:coarse){
+  .terrain-page .terrain-controls button{width:44px;height:44px}
+  .terrain-page .view-options button,.terrain-page .cell-search input,.terrain-page .cell-search button,.terrain-page .selected-heading button{min-height:44px}
+  .terrain-page .selected-heading button{min-width:44px}
+}
+@media (max-width:660px){
+  .terrain-page .top{flex-wrap:wrap;justify-content:center;gap:10px;padding:12px 14px}
+  .terrain-page .brand{width:100%}
+  .terrain-page .map-versions{justify-content:center;width:100%;max-width:420px}
+  .terrain-page .map-versions a{flex:1;text-align:center}
+  .terrain-page .terrain-stage{height:clamp(440px,65dvh,600px)}
+  .terrain-page .terrain-panel{padding:20px 16px}
+}
