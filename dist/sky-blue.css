@@ -678,3 +678,30 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 @media(pointer:coarse){
   .ext-dots button,.ext-dots button[aria-current=true]{width:44px;height:44px}
 }
+
+
+/* Allow all carousel pages to remain reachable when their count grows.
+   Keep the established appearance of the pager dots. */
+@media(max-width:600px){
+  .ext-dots{
+    flex-wrap:wrap;
+    justify-content:center;
+    width:max-content;
+    max-width:100%;
+    padding:4px 8px;
+    row-gap:0;
+  }
+  .ext-dots button,.ext-dots button[aria-current=true]{
+    width:44px;
+    height:44px;
+    flex-shrink:0;
+  }
+  .ext-counter{
+    height:auto;
+    min-height:1.5em;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    overflow-wrap:anywhere;
+  }
+}
