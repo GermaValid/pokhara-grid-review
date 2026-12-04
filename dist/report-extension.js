@@ -29,7 +29,15 @@ if(n===9){push("Потери в точке причала",["Макросайт 
 return ret}
 function heatView(k,model,metric){const out=el("div");out.append(el("p","Загрузка расчётного поля…"));loadScenarios().then(scenarios=>{const s=scenarios.find(x=>x.key===k),f=fieldFor(s,model,new Set(s.sites.map(x=>x.id)),"all");const range=METRICS[metric].range,c=el("canvas",undefined,"ext-heat");c.width=c.height=s.size;c.setAttribute("aria-label",MODELS[model]+" "+METRICS[metric].name);c.setAttribute("role","img");const ctx=c.getContext("2d"),im=ctx.createImageData(s.size,s.size);const stops=[[40,73,165],[66,183,204],[243,213,76],[199,62,56]];for(let i=0;i<f[metric].length;i++){const v=Math.max(0,Math.min(.99999,(f[metric][i]-range[0])/(range[1]-range[0])))*3,j=Math.floor(v),t=v-j;for(let b=0;b<3;b++)im.data[4*i+b]=Math.round(stops[j][b]*(1-t)+stops[j+1][b]*t);im.data[4*i+3]=255}ctx.putImageData(im,0,0);out.replaceChildren(c,el("div",undefined,"ext-scale"));const rr=el("div",undefined,"ext-range");rr.append(el("span",range[0]+" "+METRICS[metric].unit),el("span",range[1]+" "+METRICS[metric].unit));out.append(rr,el("p",s.name+" · "+s.size+" × "+s.size+" · шаг "+s.step+" м"),el("p", "Доля точек выше порога SINR: "+(100*f.covered/(s.size*s.size)).toFixed(2)+"%"));}).catch(err=>out.replaceChildren(el("p","Поле недоступно: "+err.message,"ext-warning")));return out}
 function narrative(n,k){const box=el("div",undefined,"ext-narrative");const arr=reportSections[n].items.filter(p=>(p.role==="shared"||p.role===k)&&!p.sub.startsWith("9.2")&&!/^График |^Рисунок /.test(p.text));for(const p of arr){if(p.heading)box.append(el("h4",p.text));else box.append(el("p",p.text))}return box}
-function build(n,k){const holder=$("ext-content-"+n);if(!holder)return;const ids=tables[n][k]||tables[n].shared||[];const views=[{title:"Таблицы и результаты",render:()=>{const v=el("div");ids.forEach(id=>v.append(table(id)));if(n===7){v.append(el("h3","Расчётные участки и площадки"),el("p","Семь площадок на роль, три сектора на площадку. Выберите визуализацию ниже."));const a=link("Открыть интерактивную карту 3D","#part-7");a.dataset.modeLink="coverage";v.append(a)}return v}},...chartViews(n,k)];
+const sectionSelections=new Map();
+function build(n,k){const holder=$("ext-content-"+n);if(!holder)return;
+const previousSelection=sectionSelections.get(n);
+const previousDetails=holder.querySelector(".report-details");
+const wasOpen=!!previousDetails?.open;
+const previousNarrativeScroll=previousDetails?.querySelector(".ext-narrative")?.scrollTop||0;
+const previousVisualScroll=holder.querySelector(".ext-slide:not(.ext-slide-outgoing) .ext-visual")?.scrollTop||0;
+const previousExplainScroll=holder.querySelector(".ext-slide:not(.ext-slide-outgoing) .ext-explain")?.scrollTop||0;
+const ids=tables[n][k]||tables[n].shared||[];const views=[{title:"Таблицы и результаты",render:()=>{const v=el("div");ids.forEach(id=>v.append(table(id)));if(n===7){v.append(el("h3","Расчётные участки и площадки"),el("p","Семь площадок на роль, три сектора на площадку. Выберите визуализацию ниже."));const a=link("Открыть интерактивную карту 3D","#part-7");a.dataset.modeLink="coverage";v.append(a)}return v}},...chartViews(n,k)];
 if(n===7)for(let model=0;model<3;model++)for(const metric of ["signal","sinr"]){const title=MODELS[model]+" · "+METRICS[metric].name;views.push({title,render:()=>heatView(k,model,metric),custom:[metric==="signal"?"Мощность наиболее сильного сектора на ресурсном блоке, дБм.":"Отношение мощности полезного сигнала к помехам и тепловому шуму, дБ.",model===2?"Потери Longley–Rice из данных 3D-карты репозитория. Рельеф этой карты отличается от GMTED2010 в исходном MATLAB Site Viewer.":model===1?"Параметры close-in: α = 3,908, d₀ = 9,79 м. Используются сохранённые потери без случайного затенения.":"Собственная модель потерь MATLAB, без случайного затенения. Используются сохранённые поля.",metric==="sinr"?"Показывает, где соседние сектора мешают приёму, даже если сигнал сильный.":"Помогает оценить дальность сигнала и выявить радиотени."]})}
 if(n===7){const a=link("Оригинальные графики и дополнительные проверки CloudRF / трассировки лучей",reportURL);a.target="_blank";const p=el("p");p.append(a);holder.replaceChildren(p)}else holder.replaceChildren();
 const card=el("div",undefined,"ext-carousel"),
@@ -64,6 +72,7 @@ function select(i,direction){
   const previous=current,dir=direction??(next>active?1:-1);
   const slide=makeSlide(next);
   active=next;current=slide;indicate(next);
+  sectionSelections.set(n,{index:next,title:views[next].title});
   if(!previous){
     viewport.replaceChildren(slide);return;
   }
@@ -130,8 +139,21 @@ viewport.addEventListener("touchend",e=>{
   touch=null;
 },{passive:true});
 viewport.addEventListener("touchcancel",()=>touch=null,{passive:true});
-card.append(viewport,dots,counter);holder.append(card);select(0);
-const detail=el("details",undefined,"report-details");detail.append(el("summary","Подробный расчёт и пояснения из отчёта"),narrative(n,k));holder.append(detail)}
+card.append(viewport,dots,counter);holder.append(card);
+const matching=previousSelection?views.findIndex(v=>v.title===previousSelection.title):-1;
+const initial=matching>=0?matching:(previousSelection?.index<views.length?previousSelection.index:0);
+select(initial);
+const detail=el("details",undefined,"report-details"),notes=narrative(n,k);
+detail.open=wasOpen;detail.append(el("summary","Подробный расчёт и пояснения из отчёта"),notes);holder.append(detail);
+if(previousSelection){
+  card.classList.add("role-content-enter");
+  if(wasOpen){notes.scrollTop=previousNarrativeScroll;notes.classList.add("role-content-enter")}
+  if(initial===previousSelection.index){
+    current.querySelector(".ext-visual").scrollTop=previousVisualScroll;
+    current.querySelector(".ext-explain").scrollTop=previousExplainScroll;
+  }
+}
+}
 const F={
 4:[["Запас с учётом проникновения",["Σ",["pⱼ","Доля сценария проникновения j"]," · Φ( (",["M","Суммарный запас, дБ"]," − ",["μⱼ","Среднее значение потерь проникновения, дБ"],") / √(",["σSF²","Дисперсия затенения"]," + ",["σO2I,j²","Дисперсия потерь проникновения"],")) = ",["pкр","Вероятность покрытия на краю: 0,90"]]],["Максимально допустимые потери",[["МДП","Допустимые потери распространения, дБ"]," = ",["B","Аппаратный бюджет из пункта 2, дБ"]," − ",["M","Суммарный запас, дБ"]]],["Радиус и межсайтовое расстояние",[["R","Радиус соты, м"]," = min(",["dDL","Дальность DL при PL = МДП DL"],", ",["dUL","Дальность UL при PL = МДП UL"],"); ",["ISD","Расстояние между площадками"]," = 1,5 · ",["R","Радиус соты"]]],["Число сайтов",[["Nₖ","Число площадок класса k"]," = ⌈",["Sₖ","Площадь класса, км²"]," / (3√3/2 · ",["Rₖ²","Квадрат радиуса в км"],")⌉"]],["Трёхмерная дальность",[["d₃D","Пространственное расстояние, м"]," = √(",["d₂D²","Квадрат горизонтального расстояния"]," + (",["hBS","Высота антенны БС"]," − ",["hUE","Высота терминала"],")²)"]]],
 5:[["SINR в точке",[["SINRᵢ","Отношение мощности сигнала к шуму и помехам"]," = ",["Sᵢ","Полезный сигнал в линейной шкале"]," / (",["N","Тепловой шум"]," + ",["η","Нагрузка соседних сот"]," · Σ",["Iᵢⱼ","Мощность мешающего сектора"],")"]],["Эмпирическое распределение",[["Fₓ(x)","Доля наблюдений не выше x"]," = (1/",["n","Количество наблюдений"],") Σ 1(",["Xᵢ","Значение SINR или SE у i-го абонента"]," ≤ x)"]],["Пропускная способность",[["Cсоты","Скорость одного сектора, Мбит/с"]," = ",["SEср","Средняя спектральная эффективность"]," · ",["W","Занятая полоса RB, МГц"]," · ",["ν","Доля кадра"]," · (1 − ",["OH","Служебные ресурсы"],") · ",["KMU","Коэффициент MU-MIMO"],"; ",["Cсайта","Скорость трёхсекторной площадки"]," = 3 · Cсоты"]],["Поправка TDD по UL",[["ΔUL","Оценка снижения МДП UL, дБ"]," ≈ 10 lg(1 / ",["νUL","Доля кадра восходящего канала"],")"]]],

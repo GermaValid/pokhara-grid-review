@@ -265,7 +265,31 @@ methodInput.addEventListener("change", () => {
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && openSource && !document.querySelector(".formula-term[aria-describedby]")) closeSource();
 });
-onRoleChange(renderRole);
+onRoleChange(key=>{
+  // Preserve the viewport relative to a stable section even if a browser reflows fonts.
+  const top=window.scrollY,navBottom=document.querySelector(".masthead").getBoundingClientRect().bottom;
+  const section=[...document.querySelectorAll(".report-section")].find(node=>{
+    const rect=node.getBoundingClientRect();
+    return rect.bottom>navBottom&&rect.top<window.innerHeight;
+  });
+  const oldTop=section?.getBoundingClientRect().top;
+  const ids=["passport-table","passport-frame","budget-overview","budget-table","budget-choice","budget-secondary"];
+  const offsets=Object.fromEntries(ids.map(id=>[id,[$(id).scrollTop,$(id).scrollLeft]]));
+  renderRole(key);
+  for(const id of ids){
+    const node=$(id);
+    node.scrollTop=offsets[id][0];node.scrollLeft=offsets[id][1];
+    // Animate the replacement content, not the enclosing layout.
+    node.classList.remove("role-content-enter");void node.offsetWidth;
+    node.classList.add("role-content-enter");
+  }
+  queueMicrotask(()=>{
+    if(!section?.isConnected||oldTop===undefined)return;
+    const delta=section.getBoundingClientRect().top-oldTop;
+    if(Math.abs(delta)>1)window.scrollTo({top:window.scrollY+delta,behavior:"instant"});
+    else if(Math.abs(window.scrollY-top)>1)window.scrollTo({top,behavior:"instant"});
+  });
+});
 renderRole(currentRole());
 renderShared();
 wireFormulaHelp($("formula-tip"));

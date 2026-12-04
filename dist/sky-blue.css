@@ -1,0 +1,99 @@
+/* Sky Blue — a quiet, cool, aluminium-inspired finish. */
+:root{
+  --sky:#b8cddb;
+  --sky-light:#e9f1f7;
+  --sky-mid:#99b5cc;
+  --sky-strong:#416e97;
+  --ink:#1d2732;--muted:#526373;--accent:#245d90;
+  --line:#dce5ed;--mist:#edf3f8;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Arial,sans-serif;
+  font-size:16px;
+  font-synthesis:none;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  scrollbar-gutter:stable;
+}
+body{background:linear-gradient(180deg,#f6f9fc 0%,#f7f9fb 38%,#f1f5f9 100%);line-height:1.55;accent-color:var(--sky-strong)}
+button,select,input,textarea{font:inherit}
+.wrap{width:min(calc(100% - 104px),1320px)}
+.masthead{background:#f8fbfddb;border-bottom:1px solid #d5e0e980;backdrop-filter:saturate(170%) blur(22px)}
+.nav{min-height:58px}.nav-links{gap:clamp(14px,2.1vw,30px);font-size:.84rem;line-height:1.4}
+.nav-links a{font-weight:500;color:#3e5061}.wordmark{font-weight:650;letter-spacing:-.02em}
+.peak{background:linear-gradient(145deg,#f2f7fb,#bacfdf);color:#345c7d}
+.hero h1{font-weight:650;letter-spacing:-.065em}.hero .eyebrow{font-weight:600}.hero blockquote p{font-weight:450}
+.eyebrow{font-weight:650;letter-spacing:.085em;font-size:.76rem;margin-bottom:12px}
+.region{padding-top:clamp(74px,9vw,124px)}
+.section-intro h2,.report-heading h2{font-size:clamp(2.4rem,4.7vw,4.85rem);font-weight:650;letter-spacing:-.052em;line-height:1.065;overflow-wrap:normal}
+.section-intro>p,.report-heading>p:last-child{font-size:clamp(1rem,1.35vw,1.17rem);line-height:1.65;color:#526373;max-width:680px}
+.report-heading>p:last-child{margin-top:20px}
+.section-intro>p{max-width:400px}
+.facts{padding:25px 0;gap:12px 30px}
+.report-stage{grid-template-columns:clamp(70px,7vw,94px) minmax(0,1fr);column-gap:clamp(28px,4vw,60px);padding-top:clamp(84px,10vw,138px);padding-bottom:100px}
+.report-stage-final{display:block;padding-top:0;padding-bottom:100px}
+.report-section+.report-section,.report-continuation{margin-top:clamp(82px,10vw,136px)}
+.report-heading{margin-bottom:clamp(26px,3vw,40px)}
+.role-selector{top:84px;gap:12px}
+.role-button{border:1px solid #d5e1eb;background:linear-gradient(145deg,#f6f9fc,#e8eef5);color:#5b7184;border-radius:22px;gap:7px;box-shadow:none;transition:background .3s ease,border-color .3s ease,box-shadow .3s ease,color .3s ease}
+.role-button strong{font-size:clamp(1.7rem,3vw,2.65rem);font-weight:650;letter-spacing:-.045em}
+.role-button span{font-size:.77rem;font-weight:600}
+.role-button:hover{background:#e5eff7;border-color:#acc5d9;color:#345a7a}
+.role-button[aria-pressed=true]{background:linear-gradient(150deg,#edf5fb 0%,#b5cadc 100%);border-color:#a1bbd0;color:#254c6b;box-shadow:0 6px 20px #47698419,inset 0 1px 1px #ffffffcc}
+.map-card,.report-table,.ext-carousel{border-radius:26px;border-color:#dbe5ed;box-shadow:0 10px 40px #324f6b0a,0 1px 3px #324f6b08}
+.mode-switch{background:#e8eff5;border-color:#d7e3ed;border-radius:16px;padding:5px}
+.mode-switch button{font-weight:600;padding:9px 14px;border-radius:12px}
+.mode-switch button[aria-pressed=true]{background:#c9dcea;color:#244760;box-shadow:0 1px 4px #345d7e14}
+.grid-workspace .switcher button[aria-pressed=true],.site-list button[aria-pressed=true]{background:#d7e7f3;color:#234c70;border-color:#b9cee1}
+.report-table{background:#fff;overflow:auto;scrollbar-gutter:stable}
+.report-table caption,.report-secondary caption,.reference-excerpt caption{font-size:1.02rem;font-weight:650;line-height:1.4;padding:22px 20px 16px;color:#29445a}
+.report-table th,.report-table td,.report-secondary th,.report-secondary td,.reference-excerpt td,.reference-excerpt th{padding:13px 18px;font-size:.91rem;line-height:1.48;border-top-color:#e9eef3}
+.report-table thead,.report-secondary thead,.reference-excerpt thead{background:#e7f0f7;color:#34516b}
+.report-table thead th{font-weight:650}
+.report-table tbody tr:nth-child(even),.report-secondary tbody tr:nth-child(even),.reference-excerpt tbody tr:nth-child(even){background:#f7f9fc}
+.report-table tbody th,.report-secondary tbody th{font-weight:600}
+.report-source{background:#edf4f9;border-color:#dbe7f0;font-weight:550;padding:6px 9px;border-radius:9px}
+.formula-grid{gap:15px;margin:26px 0 34px}
+.formula-card{border-color:#e0e8ef;border-radius:21px;padding:20px 22px 16px;gap:12px;box-shadow:0 3px 14px #334c6305}
+.formula-card h4{font-size:1rem;font-weight:650;line-height:1.4;color:#344b60}
+.formula-line{font-size:1.15rem;line-height:1.9;color:#213e56}
+.formula-term{background:#eef4f9;color:#2c5e87;border-bottom-color:#94b1c9}
+.formula-term:hover,.formula-term[aria-describedby]{background:#d9e8f4}
+.budget-overview{gap:14px}
+.budget-overview>div{border-radius:20px;padding:20px;background:#eaf2f8;border-color:#dce8f1}
+.budget-overview strong{font-size:1.11rem;font-weight:650;line-height:1.4}
+.budget-overview span,.budget-overview small{font-size:.8rem}
+.report-details{border-radius:18px;padding:17px 20px;background:#f0f5f9;border-color:#dfe8ef}
+.report-details summary{font-weight:600}
+.report-note{font-size:.98rem;line-height:1.65}
+.ext-carousel{padding:clamp(20px,3vw,36px);margin:30px 0 25px;background:#fff}
+.ext-track{gap:32px}
+.ext-visual h3,.ext-explain h3{font-size:1.3rem;font-weight:650;letter-spacing:-.025em;line-height:1.3;margin-bottom:20px}
+.ext-explain{padding-left:26px;border-left-color:#e2e8ee}
+.ext-explain h4{font-weight:650;font-size:.92rem;margin:20px 0 7px}
+.ext-explain p{font-size:.96rem;line-height:1.66;color:#536475}
+.ext-dots{background:linear-gradient(160deg,#e9f1f7 0%,#b8cddb 100%);border:1px solid #bfd2e2;box-shadow:inset 0 1px 2px #ffffffb3,0 4px 12px #34567310;border-radius:999px;margin-top:28px}
+.ext-dots button::before{background:#7691a8;box-shadow:inset 0 1px 1px #385b7922}
+.ext-dots button[aria-current=true]::before{background:#365e80;box-shadow:0 1px 3px #34567330}
+.ext-dots button:focus-visible{outline-color:#416e97}
+.ext-counter{color:#66798a;font-size:.8rem;margin-top:11px}
+.ext-links a{font-weight:550}
+.ext-narrative{background:#f8fafc;padding:22px 26px;border-radius:16px;line-height:1.65}
+.ext-faq{padding:24px 4px}.ext-faq summary{font-weight:600;font-size:1.18rem;line-height:1.45}
+.coverage-controls,.ext-map-control,.drawer,.reference-drawer{background:#fbfdff}
+.coverage-controls h3,.ext-map-control h3{font-weight:650;letter-spacing:-.015em}
+.coverage-controls select,.ext-map-control select{background:#f0f5f9;border-color:#d4e2ed;border-radius:12px}
+.credits{padding:30px 0 42px;color:#6b7b89}
+/* Keep all role-dependent blocks at stable sizes, with overflow inside the block. */
+#passport-table,#budget-table{height:clamp(440px,65vh,680px);overflow:auto;overscroll-behavior:contain}
+#passport-frame{height:180px;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+#budget-overview{height:154px;overflow:auto;scrollbar-gutter:stable}
+#budget-choice{height:7.3em;overflow:auto;scrollbar-gutter:stable}
+#budget-secondary{height:clamp(320px,50vh,520px);overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+.extension-section .report-details[open] .ext-narrative{height:clamp(320px,50vh,520px);overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+#calc-1,#calc-2,#calc-3,#calc-4,#calc-5,#calc-6,#calc-7{overflow-anchor:none}
+.role-content-enter{animation:role-content-enter .36s cubic-bezier(.2,.65,.3,1) both}
+@keyframes role-content-enter{from{opacity:.52}to{opacity:1}}
+@media(max-width:950px){.wrap{width:calc(100% - 56px)}.report-stage{column-gap:24px}.ext-track{gap:20px}.ext-explain{padding-left:20px}}
+@media(max-width:850px){.ext-explain{border-left:0;padding-left:0;padding-top:16px}.ext-visual h3,.ext-explain h3{font-size:1.18rem;margin-bottom:12px}.ext-dots button,.ext-dots button[aria-current=true]{width:clamp(22px,5vw,36px)}}
+@media(max-width:730px){.wrap{width:calc(100% - 32px)}.report-stage{grid-template-columns:56px minmax(0,1fr);column-gap:14px}.report-stage-final{display:block}.role-button{border-radius:15px;gap:3px}.role-button strong{font-size:1.75rem}.role-button span{font-size:.63rem}.section-intro h2,.report-heading h2{font-size:clamp(2rem,7vw,3.55rem)}.formula-card{padding:16px}.nav-links{font-size:.75rem;gap:10px}.ext-carousel{padding:16px}.report-table th,.report-table td{padding:11px 12px}.budget-overview>div{padding:12px}.ext-narrative{padding:16px}}
+@media(max-width:440px){.wrap{width:calc(100% - 24px)}.report-stage{grid-template-columns:44px minmax(0,1fr);column-gap:9px}.role-button{border-radius:12px}.role-button strong{font-size:1.4rem}.role-button span{font-size:.53rem}.nav-links{gap:8px;font-size:.69rem}.ext-carousel{padding:12px}.ext-dots{padding-inline:7px}.ext-dots button,.ext-dots button[aria-current=true]{width:25px}.ext-dots button[aria-current=true]::before{width:21px}#budget-overview{height:320px}#budget-choice{height:9em}#passport-frame{height:210px}}
+@media(prefers-reduced-motion:reduce){.role-content-enter{animation:none}}
