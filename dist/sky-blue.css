@@ -624,3 +624,24 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
     font-size:.98rem;
   }
 }
+
+
+/* Restore the rounded top corners without bringing back table scrolling.
+   overflow:clip clips the coloured caption/header to the card radius but
+   does not establish a scroll container or limit the card's auto height. */
+.report-table,
+.reference-excerpt,
+#passport-table,
+#budget-table,
+.ext-faq .report-table {
+  overflow:clip;
+}
+:is(.report-secondary,#budget-secondary) table{
+  border-radius:14px;
+}
+:is(.report-secondary,#budget-secondary) table thead th:first-child{
+  border-top-left-radius:14px;
+}
+:is(.report-secondary,#budget-secondary) table thead th:last-child{
+  border-top-right-radius:14px;
+}
