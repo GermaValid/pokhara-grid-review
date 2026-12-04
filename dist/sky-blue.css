@@ -780,3 +780,9 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 @media(prefers-reduced-motion:reduce){
   .masthead{transition:none}
 }
+
+/* Readable subframe indices on the light LTE FDD DL/UL blocks. */
+.fdd-line i{
+  color:#1f2937;
+  font-weight:700;
+}
