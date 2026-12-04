@@ -1,33 +1,65 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Спутниковая карта и расчётная сетка Покхары. Отметь спорные участки застройки и выгрузи их для протокола.">
-<meta name="theme-color" content="#152b27">
-<title>Покхара · Проверка застройки</title>
-<link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="style.css">
-<script src="vendor/leaflet.js" defer></script>
-<script src="data/grid.js" defer></script>
-<script src="data/meta.js" defer></script>
-<script src="app.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Покхара — интерактивная карта застройки, рельефа и радиопокрытия LTE.">
+  <meta name="theme-color" content="#eef5fb">
+  <title>Покхара · Регион и радиопокрытие</title>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="presentation.css">
+  <script src="vendor/leaflet.js" defer></script>
+  <script src="data/grid.js" defer></script>
+  <script src="data/meta.js" defer></script>
+  <script src="app.js" defer></script>
+  <script type="importmap">{"imports":{"three":"./3d/vendor/three.module.min.js"}}</script>
+  <script type="module" src="presentation.js"></script>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 24l7-14 5 8 4-11 8 17H4zM10 24l6-6 4 6"/></svg></div>
-    <div><h1>Покхара</h1><p>Проверка застройки · ЛР № 3</p></div>
-  </div>
-  <div class="top-actions">
-    <nav class="map-versions" aria-label="Версии карты">
-      <a href="./" aria-current="page">Версия 1</a>
-      <a href="3d/">Версия 2 · 3D</a>
+  <a class="skip" href="#region">К карте</a>
+  <header class="masthead">
+    <nav class="wrap nav" aria-label="По странице">
+      <a class="wordmark" href="#top"><span class="peak" aria-hidden="true">⌁</span> Покхара</a>
+      <div class="nav-links"><a href="#region">Карта</a><a href="#part-7" data-mode-link="coverage">Покрытие</a><a href="#calculations">Расчёты</a></div>
     </nav>
-    <button type="button" id="overview" class="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6m-3-3v6"/></svg>Вся Покхара</button>
-  </div>
-</header>
-<main class="workspace">
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-photo">
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Phewa_lake_and_Pokhara_city.jpg/3840px-Phewa_lake_and_Pokhara_city.jpg"
+             srcset="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Phewa_lake_and_Pokhara_city.jpg/1280px-Phewa_lake_and_Pokhara_city.jpg 1280w, https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Phewa_lake_and_Pokhara_city.jpg/3840px-Phewa_lake_and_Pokhara_city.jpg 3840w"
+             sizes="100vw" width="3840" height="2244" alt="Покхара и озеро Пхева с холма Сарангкот" fetchpriority="high">
+      </div>
+      <div class="hero-content wrap">
+        <p class="eyebrow">Непал · Гандаки</p>
+        <h1 id="hero-title">Покхара</h1>
+        <blockquote>
+          <p lang="ne">थोपा थोपा मिलेर सागर बन्छ</p>
+          <p>«Капля за каплей образуется океан»</p>
+        </blockquote>
+      </div>
+      <div class="hero-footer wrap"><span>Вид с Сарангкота на озеро Пхева</span><a href="#region">Исследовать регион</a></div>
+    </section>
+
+    <section class="region wrap" id="region" aria-labelledby="region-title">
+      <div class="section-intro">
+        <div><p class="eyebrow">Радиопланирование · Лабораторная работа 3</p><h2 id="region-title">Карта региона</h2></div>
+        <p>Изучите застройку по ячейкам или переключитесь на покрытие базовых станций на рельефе.</p>
+      </div>
+      <div class="facts" aria-label="Параметры карты"><span><strong>464,05 км²</strong> площадь</span><span><strong>2 015</strong> ячеек</span><span><strong>500 × 500 м</strong> шаг сетки</span></div>
+
+      <div class="map-header">
+        <div class="mode-switch" role="group" aria-label="Режим карты">
+          <button type="button" data-map-mode="grid" aria-controls="grid-panel" aria-pressed="true">Застройка · п. 3</button>
+          <button type="button" data-map-mode="coverage" aria-controls="part-7" aria-pressed="false">Покрытие 3D · п. 7</button>
+          <button type="button" data-map-mode="relief" aria-controls="relief-panel" aria-pressed="false">Рельеф застройки</button>
+        </div>
+        <p id="map-hint">Нажмите на ячейку, чтобы открыть её параметры.</p>
+      </div>
+
+      <div id="grid-panel" class="map-card grid-workspace">
   <section class="map-area" aria-label="Карта муниципалитета Покхара">
     <div id="map"></div>
     <div class="toolbar">
@@ -39,6 +71,8 @@
         <button type="button" id="classes" aria-pressed="true" title="Показать или скрыть раскраску по классам">Классы</button>
         <button type="button" id="outlines" aria-pressed="true" title="Показать или скрыть контуры зданий в выбранной ячейке">Здания</button>
       </div>
+      <button type="button" id="overview" class="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6m-3-3v6"/></svg>Вся Покхара</button>
+      <button type="button" class="overview" id="open-review" aria-controls="cell-drawer" aria-expanded="false">Отметки</button>
     </div>
     <div id="map-status" class="map-status" role="status" hidden></div>
     <div class="legend" aria-label="Цвета ячеек">
@@ -47,7 +81,8 @@
       <span><i class="flag-key"></i>Отмечена</span>
     </div>
   </section>
-  <aside class="sidebar" aria-label="Проверка и экспорт ячеек">
+  <aside class="sidebar drawer" id="cell-drawer" aria-hidden="true" inert aria-label="Проверка и экспорт ячеек">
+    <div class="drawer-top"><button type="button" id="close-drawer" aria-label="Закрыть панель">×</button></div>
     <section class="section" aria-labelledby="cell-title">
       <div class="section-head"><h2 id="cell-title">Проверка ячейки</h2><span class="chip" id="cell-class" hidden></span></div>
       <p id="empty-cell" class="help">Нажми на квадрат карты, чтобы увидеть его расчётные показатели и контуры зданий.</p>
@@ -58,6 +93,22 @@
           <div><dt>Этажность</dt><dd id="floors"></dd></div>
           <div><dt>FAR</dt><dd id="far"></dd></div>
         </dl>
+        <div class="cell-details">
+          <dl id="cell-derived"></dl>
+          <details><summary>Бюджет и радиус для класса LTE B8</summary><dl id="cell-radio"></dl></details>
+          <details id="cell-network" hidden>
+            <summary>Покрытие в центре ячейки</summary>
+            <p class="help" id="cell-network-source" aria-live="polite"></p>
+            <dl id="cell-network-values"></dl>
+          </details>
+          <p class="help" id="cell-audit" hidden></p>
+        </div>
+        <div class="cell-methods" aria-label="Связанные расчёты">
+          <a href="#calc-3">Застройка · п. 3</a>
+          <a href="#calc-2">Бюджет · п. 2</a>
+          <a href="#calc-4">Радиус · п. 4</a>
+          <a href="#calc-7" id="cell-coverage-link" hidden>Покрытие · п. 7</a>
+        </div>
         <button type="button" id="flag" class="button primary" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c4-3 7 2 11 0v11c-4 2-7-3-11 0"/></svg><span id="flag-text">Отметить квадрат</span></button>
         <div class="cell-links">
           <button id="zoom-cell" type="button" class="text-button">Приблизить</button>
@@ -91,7 +142,85 @@
     </section>
     <footer class="source">Здания и сетка · Данные от 18.11.2026<br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span id="source-count"></span></footer>
   </aside>
-</main>
-<noscript>Для работы карты включи JavaScript.</noscript>
+      </div>
+
+      <section id="part-7" class="map-card coverage-workspace" aria-label="Карта покрытия пункта 7" hidden>
+        <div id="coverage-view" class="coverage-view">
+          <p id="coverage-loading" role="status">Загружаем рельеф и результаты расчёта…</p>
+          <div class="view-actions" role="group" aria-label="Ракурс">
+            <button type="button" id="coverage-region">Весь регион</button>
+            <button type="button" id="coverage-reset">Расчётный участок</button>
+          </div>
+          <div id="site-markers" class="site-markers" aria-label="Площадки на карте"></div>
+          <div class="coverage-legend" id="coverage-legend" hidden>
+            <strong id="legend-title"></strong>
+            <div class="gradient" id="legend-gradient"></div>
+            <div class="legend-values" id="legend-values"></div>
+          </div>
+        </div>
+        <aside class="coverage-controls" aria-labelledby="coverage-title">
+          <h3 id="coverage-title">Слои покрытия</h3>
+          <label for="coverage-area">Участок и радиослой</label>
+          <select id="coverage-area" disabled></select>
+          <label for="coverage-layer">Показатель</label>
+          <select id="coverage-layer" disabled></select>
+          <label for="coverage-interference">Помехи</label>
+          <select id="coverage-interference" disabled>
+            <option value="all">От всей сети</option>
+            <option value="selected">От выбранных площадок</option>
+          </select>
+          <div id="coverage-summary" class="coverage-summary" aria-live="polite"></div>
+          <div class="site-heading"><h3>Площадки</h3><span id="sites-total"></span></div>
+          <div class="site-actions">
+            <button type="button" id="sites-all" disabled>Выбрать все</button>
+            <button type="button" id="sites-clear" disabled>Снять выбор</button>
+          </div>
+          <p class="help site-help">Маркер — одна площадка. Кнопки ниже — несколько.</p>
+          <div id="site-list" class="site-list" aria-label="Выбор площадок"></div>
+          <p id="site-detail" class="help"></p>
+          <p id="coverage-point" class="help" aria-live="polite">Нажмите на расчётный участок, чтобы увидеть значение в точке.</p>
+          <a class="method-link" href="#calc-7">Методика покрытия · п. 7</a>
+        </aside>
+      </section>
+
+      <div id="relief-panel" class="map-card" hidden>
+        <iframe title="Трёхмерная карта классов застройки" data-src="3d/" allowfullscreen></iframe>
+      </div>
+    </section>
+
+    <section class="calculations wrap" aria-labelledby="calculations" id="methodology">
+      <div class="section-intro"><div><p class="eyebrow">Методика</p><h2 id="calculations">Как считали</h2></div></div>
+      <div class="method-grid">
+        <article class="method" id="calc-2">
+          <p class="eyebrow">Пункт 2</p><h3>Бюджет радиолинии</h3>
+          <p>Для LTE B8 порог SINR на краю соты составляет −1,99 дБ в DL и −4,24 дБ в UL. Аппаратные бюджеты составляют 158,48 и 144,96 дБ соответственно. Для UL выбрано 18 ресурсных блоков.</p>
+        </article>
+        <article class="method" id="calc-3">
+          <p class="eyebrow">Пункт 3</p><h3>Сетка и застройка</h3>
+          <p>BCR — доля площади ячейки под контурами зданий. FAR — BCR, умноженный на средневзвешенную этажность. Пять ячеек дополнительно сверены со спутниковыми снимками.</p>
+          <p>Оценка населения ячейки пропорциональна произведению её FAR и площади. Для нормировки использовано население муниципалитета 513 504 человека. Данные OSM сохранены 18.11.2026.</p>
+        </article>
+        <article class="method" id="calc-4">
+          <p class="eyebrow">Пункт 4</p><h3>Радиус соты</h3>
+          <p>Из бюджета вычитается запас на затенение и проникновение. Для плотной застройки на радиус влияет UL: при МДП 116,53 дБ расчёт даёт около 456 м и межсайтовое расстояние 684 м.</p>
+        </article>
+        <article class="method" id="calc-7">
+          <p class="eyebrow">Пункт 7</p><h3>Покрытие и помехи</h3>
+          <p>Три участка по семь площадок с тремя секторами. Для close-in используются показатель потерь 3,908 и опорное расстояние 9,79 м. Карта мощности показывает сильнейший выбранный сектор. SINR учитывает соседние секторы и шум в линейной шкале.</p>
+          <p id="coverage-method">Интерактивные слои пересчитаны для трёх участков из отчёта. Longley–Rice использует модель рельефа этой карты. В исходных графиках MATLAB Site Viewer использовался GMTED2010.</p>
+          <p>Карта показывает DL на сетках трёх участков. В отчёте отдельно приведены профили CloudRF и трассировка лучей для квартала Бироуты.</p>
+          <a class="method-link" href="#region" data-mode-link="coverage">Открыть покрытие 3D</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap credits">
+    <span>МГТУ им. Н. Э. Баумана · Радиочастотное планирование LTE и 5G NR</span>
+    <a href="https://commons.wikimedia.org/wiki/File:Phewa_lake_and_Pokhara_city.jpg">Фото Anuppanthi, CC BY-SA 4.0</a>
+    <a href="https://ukhantukka.com/articles/nepali-proverbs-about-time-and-money">Непальская пословица</a>
+    <a href="https://www.mapzen.com/blog/terrain-tile-service/">Рельеф Mapzen Terrain Tiles</a>
+  </footer>
+  <noscript>Для работы интерактивной карты требуется JavaScript.</noscript>
 </body>
 </html>

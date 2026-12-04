@@ -10,14 +10,11 @@ export class ReliefCanvas {
     this.highlight = highlight;
     this.matrix = new Matrix4();
 
-    const textureCanvas = document.createElement("canvas");
-    textureCanvas.width = 2048;
-    textureCanvas.height = Math.round(2048 * texture.image.height / texture.image.width);
-    const imageContext = textureCanvas.getContext("2d", { willReadFrequently: true });
-    imageContext.drawImage(texture.image, 0, 0, textureCanvas.width, textureCanvas.height);
-    this.textureWidth = textureCanvas.width;
-    this.textureHeight = textureCanvas.height;
-    this.texels = imageContext.getImageData(0, 0, this.textureWidth, this.textureHeight).data;
+    this.textureCanvas = document.createElement("canvas");
+    this.textureCanvas.width = 2048;
+    this.textureCanvas.height = Math.round(2048 * texture.image.height / texture.image.width);
+    this.textureContext = this.textureCanvas.getContext("2d", { willReadFrequently: true });
+    this.setTexture(texture.image);
 
     this.vertices = [];
     this.triangles = [];
@@ -54,6 +51,13 @@ export class ReliefCanvas {
     }
 
     this.projected = this.vertices.map(() => new Float32Array(4));
+  }
+
+  setTexture(image) {
+    this.textureWidth = this.textureCanvas.width;
+    this.textureHeight = this.textureCanvas.height;
+    this.textureContext.drawImage(image, 0, 0, this.textureWidth, this.textureHeight);
+    this.texels = this.textureContext.getImageData(0, 0, this.textureWidth, this.textureHeight).data;
   }
 
   setSize(width, height) {

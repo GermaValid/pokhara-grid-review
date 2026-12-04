@@ -23,11 +23,11 @@ CLASSES = {
     3: {"name": "Пригородная", "color": "#df8739"},
     4: {"name": "Открытая", "color": "#66968a"},
 }
-# The reviewed BCR/FAR values use the original floor counts. The final class
-# decisions follow table 17; the borderline cell 906 stays suburban.
+# The reviewed BCR/FAR values use the original floor counts. Class decisions
+# follow table 3.1 of the combined report.
 CORRECTIONS = {
     905: (1290, 3),
-    906: (1270, 3),
+    906: (1270, 1),
     941: (1570, 3),
     1097: (2380, 3),
     1439: (1350, 3),

@@ -3,6 +3,26 @@
 const CLASS_NAMES = ["", "Плотная городская", "Городская", "Пригородная", "Открытая"];
 const CLASS_COLORS = ["", "#ba3657", "#a551b8", "#d57729", "#458275"];
 const STORAGE_KEY = "pokhara-flagged-cells:osm-2026-11-18:v1";
+const AUDIT = new Map([
+  [905, { areaAdded: 1290, cls: 3 }],
+  [906, { areaAdded: 1270, cls: 1 }],
+  [941, { areaAdded: 1570, cls: 3 }],
+  [1097, { areaAdded: 2380, cls: 3 }],
+  [1439, { areaAdded: 1350, cls: 3 }]
+]);
+const CLASS_BUDGET = [null,
+  [28.43, 130.05, 116.53, 987, 456, 683.95],
+  [25.68, 132.80, 119.28, 1161, 536, 804.18],
+  [26.42, 132.06, 118.54, 1862, 853, 1279],
+  [21.09, 137.39, 123.87, 3274, 1494, 2241.5]
+];
+
+function reviewed(id, p) {
+  const audit = AUDIT.get(id);
+  if (!audit) return p;
+  const bcr = p.bcr + audit.areaAdded / (p.area_km2 * 1e6);
+  return { ...p, bcr, far: bcr * p.floors, cls: audit.cls };
+}
 
 function exportRecord(feature) {
   const p = feature.properties;
@@ -51,7 +71,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const fmt = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
   const fmtCoord = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 6, minimumFractionDigits: 6 });
   const fmtCount = new Intl.NumberFormat("ru-RU");
+  const fmtArea = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 4 });
+  const populationWeight = grid.features.reduce((total, feature) => {
+    const p = reviewed(feature.id, feature.properties);
+    return total + p.far * p.area_km2;
+  }, 0);
   const features = new Map(grid.features.map(feature => [feature.id, feature]));
+  const drawer = byId("cell-drawer");
+  const network = byId("cell-network");
+  const networkSource = byId("cell-network-source");
+  let networkPoint;
   const selected = new Set();
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
@@ -90,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const buildingsOnMap = L.layerGroup().addTo(map);
 
   function cellStyle(id) {
-    const color = CLASS_COLORS[features.get(id).properties.cls];
+    const color = CLASS_COLORS[reviewed(id, features.get(id).properties).cls];
     const sat = layerKey === "satellite";
     const flagged = selected.has(id);
     return {
@@ -146,7 +175,17 @@ document.addEventListener("DOMContentLoaded", () => {
   setTiles("street");
   const overview = () => map.fitBounds(polygons.getBounds(), { padding: [16, 16], animate: false });
   overview();
+  document.addEventListener("pokhara:grid-shown", () => map.invalidateSize());
   byId("overview").addEventListener("click", overview);
+  byId("open-review").addEventListener("click", () => toggleDrawer(!drawer.classList.contains("is-open")));
+  byId("close-drawer").addEventListener("click", () => {
+    selectCell(null);
+    toggleDrawer(false);
+    byId("open-review").focus();
+  });
+  drawer.addEventListener("keydown", event => {
+    if (event.key === "Escape") byId("close-drawer").click();
+  });
   byId("street").addEventListener("click", () => setTiles("street"));
   byId("satellite").addEventListener("click", () => setTiles("satellite"));
   byId("classes").addEventListener("click", () => {
@@ -169,6 +208,86 @@ document.addEventListener("DOMContentLoaded", () => {
     map.fitBounds(cellPaths.get(id).getBounds(), { padding: [38, 54], maxZoom: 17.75 });
   }
 
+  function toggleDrawer(open) {
+    if (!open && drawer.contains(document.activeElement)) byId("open-review").focus();
+    drawer.classList.toggle("is-open", open);
+    drawer.setAttribute("aria-hidden", String(!open));
+    drawer.inert = !open;
+    byId("open-review").setAttribute("aria-expanded", String(open));
+  }
+
+  function renderMetrics(target, rows) {
+    byId(target).replaceChildren(...rows.map(([label, value]) => {
+      const row = document.createElement("div");
+      const term = document.createElement("dt");
+      const description = document.createElement("dd");
+      term.textContent = label;
+      description.textContent = value;
+      row.append(term, description);
+      return row;
+    }));
+  }
+
+  network.addEventListener("toggle", async () => {
+    if (!network.open || !networkPoint) return;
+    const point = networkPoint;
+    networkSource.textContent = "Загружаем расчёт ближайшей точки…";
+    try {
+      const { fullNetworkAt } = await import("./coverage-data.js");
+      const result = await fullNetworkAt(point.key, point.lat, point.lon);
+      if (networkPoint !== point) return;
+      if (!result) {
+        networkSource.textContent = "Центр ячейки вне доступной сетки покрытия.";
+        return;
+      }
+      const { scenario, values } = result;
+      networkSource.textContent = scenario.layer + " · ближайшая точка сетки " + scenario.step +
+        " м · все площадки. Показаны мощность, SINR, потери трассы и обслуживающий сектор.";
+      renderMetrics("cell-network-values", values.map((value, i) => [
+        [scenario.analytic, "Close-in", "Longley–Rice"][i],
+        fmt.format(value.signal) + " дБм · " + fmt.format(value.sinr) + " дБ · " +
+        fmt.format(value.loss) + " дБ · " + value.site + " / " + value.sector + "°"
+      ]));
+    } catch {
+      if (networkPoint === point) networkSource.textContent = "Данные покрытия не загрузились.";
+    }
+  });
+
+  function fillMetrics(id, raw, p) {
+    const surface = p.area_km2 * 1e6;
+    renderMetrics("cell-derived", [
+      ["Площадь ячейки", fmtArea.format(p.area_km2) + " км²"],
+      ["Под зданиями", fmtCount.format(Math.round(p.bcr * surface)) + " м²"],
+      ["Площадь этажей", fmtCount.format(Math.round(p.far * surface)) + " м²"],
+      ["Оценка населения", "≈ " + fmtCount.format(Math.round(513504 * p.far * p.area_km2 / populationWeight))],
+      ["Здания OSM", fmtCount.format(p.buildings)],
+      ["С этажностью в OSM", fmtCount.format(p.measured)]
+    ]);
+    const [margin, maxDl, maxUl, rangeDl, rangeUl, isd] = CLASS_BUDGET[p.cls];
+    renderMetrics("cell-radio", [
+      ["Суммарный запас", fmt.format(margin) + " дБ"],
+      ["МДП (DL / UL)", fmt.format(maxDl) + " / " + fmt.format(maxUl) + " дБ"],
+      ["Дальность (DL / UL)", fmtCount.format(rangeDl) + " / " + fmtCount.format(rangeUl) + " м"],
+      ["Радиус соты", fmtCount.format(Math.min(rangeDl, rangeUl)) + " м"],
+      ["Расстояние между сайтами", fmt.format(isd) + " м"]
+    ]);
+    const note = byId("cell-audit");
+    note.hidden = !AUDIT.has(id);
+    note.textContent = AUDIT.has(id)
+      ? "После сверки со спутником. Исходные OSM: BCR " + fmt.format(raw.bcr * 100) +
+        " %, FAR " + fmtArea.format(raw.far) + ", класс «" + CLASS_NAMES[raw.cls] + "»."
+      : "";
+    const coverage = byId("cell-coverage-link");
+    const area = [["a", 28.212660, 83.984149, 1005], ["b", 28.163850, 83.947168, 1525], ["c", 28.19240, 83.97174, 1000]]
+      .find(([, lat, lon, extent]) => Math.abs(p.lat - lat) * 111320 < extent &&
+        Math.abs(p.lon - lon) * 111320 * Math.cos(lat * Math.PI / 180) <= extent);
+    networkPoint = area && { key: area[0], lat: p.lat, lon: p.lon };
+    network.open = false;
+    network.hidden = coverage.hidden = !networkPoint;
+    networkSource.textContent = "";
+    renderMetrics("cell-network-values", []);
+  }
+
   function selectCell(id, zoom = false) {
     const old = active;
     active = id;
@@ -179,14 +298,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const name = byId("cell-class");
     name.hidden = id === null;
     if (id !== null) {
-      const p = features.get(id).properties;
+      const raw = features.get(id).properties;
+      const p = reviewed(id, raw);
       name.textContent = CLASS_NAMES[p.cls];
       byId("cell-id").textContent = "Ячейка " + id;
       byId("cell-coordinates").textContent = fmtCoord.format(p.lat) + " · " + fmtCoord.format(p.lon);
       byId("bcr").textContent = fmt.format(p.bcr * 100) + " %";
       byId("floors").textContent = fmt.format(p.floors);
-      byId("far").textContent = fmt.format(p.far);
+      byId("far").textContent = fmtArea.format(p.far);
       byId("pano").href = panorama(p.lat, p.lon);
+      fillMetrics(id, raw, p);
+      toggleDrawer(true);
+      drawer.scrollTop = 0;
+    } else if (old !== null) {
+      toggleDrawer(false);
     }
     updateFlagButton();
     renderReview();
@@ -231,7 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const select = document.createElement("button");
       select.type = "button";
       select.className = "text-button jump";
-      select.textContent = feature.id + " · " + CLASS_NAMES[feature.properties.cls];
+      select.textContent = feature.id + " · " + CLASS_NAMES[reviewed(feature.id, feature.properties).cls];
       if (active === feature.id) select.setAttribute("aria-current", "true");
       select.addEventListener("click", () => selectCell(feature.id, true));
       const remove = document.createElement("button");
