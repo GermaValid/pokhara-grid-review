@@ -32,8 +32,87 @@ function narrative(n,k){const box=el("div",undefined,"ext-narrative");const arr=
 function build(n,k){const holder=$("ext-content-"+n);if(!holder)return;const ids=tables[n][k]||tables[n].shared||[];const views=[{title:"Таблицы и результаты",render:()=>{const v=el("div");ids.forEach(id=>v.append(table(id)));if(n===7){v.append(el("h3","Расчётные участки и площадки"),el("p","Семь площадок на роль, три сектора на площадку. Выберите визуализацию ниже."));const a=link("Открыть интерактивную карту 3D","#part-7");a.dataset.modeLink="coverage";v.append(a)}return v}},...chartViews(n,k)];
 if(n===7)for(let model=0;model<3;model++)for(const metric of ["signal","sinr"]){const title=MODELS[model]+" · "+METRICS[metric].name;views.push({title,render:()=>heatView(k,model,metric),custom:[metric==="signal"?"Мощность наиболее сильного сектора на ресурсном блоке, дБм.":"Отношение мощности полезного сигнала к помехам и тепловому шуму, дБ.",model===2?"Потери Longley–Rice из данных 3D-карты репозитория. Рельеф этой карты отличается от GMTED2010 в исходном MATLAB Site Viewer.":model===1?"Параметры close-in: α = 3,908, d₀ = 9,79 м. Используются сохранённые потери без случайного затенения.":"Собственная модель потерь MATLAB, без случайного затенения. Используются сохранённые поля.",metric==="sinr"?"Показывает, где соседние сектора мешают приёму, даже если сигнал сильный.":"Помогает оценить дальность сигнала и выявить радиотени."]})}
 if(n===7){const a=link("Оригинальные графики и дополнительные проверки CloudRF / трассировки лучей",reportURL);a.target="_blank";const p=el("p");p.append(a);holder.replaceChildren(p)}else holder.replaceChildren();
-const card=el("div",undefined,"ext-carousel"),track=el("div",undefined,"ext-track"),dots=el("div",undefined,"ext-dots"),counter=el("p",undefined,"ext-counter");dots.setAttribute("role","group");dots.setAttribute("aria-label","Выбор таблицы или графика");let active=0;const controls=views.map((v,i)=>{const b=el("button");b.type="button";b.title=v.title;b.setAttribute("aria-label",v.title);b.addEventListener("click",()=>select(i));dots.append(b);return b});function select(i){active=(i+views.length)%views.length;const v=views[active],visual=el("div",undefined,"ext-visual");visual.append(el("h3",v.title),v.render());track.replaceChildren(visual,explanation(n,v.title,v.custom));controls.forEach((b,j)=>b.setAttribute("aria-current",String(j===active)));counter.textContent=(active+1)+" / "+views.length+" · "+v.title}
-dots.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();select(active+(e.key==="ArrowRight"?1:-1));controls[active].focus()}});let touch;track.addEventListener("touchstart",e=>touch=[e.changedTouches[0].clientX,e.changedTouches[0].clientY],{passive:true});track.addEventListener("touchend",e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)select(active+(dx<0?1:-1));touch=null},{passive:true});card.append(track,dots,counter);holder.append(card);select(0);const detail=el("details",undefined,"report-details");detail.append(el("summary","Подробный расчёт и пояснения из отчёта"),narrative(n,k));holder.append(detail)}
+const card=el("div",undefined,"ext-carousel"),
+  viewport=el("div",undefined,"ext-viewport"),
+  dots=el("div",undefined,"ext-dots"),
+  counter=el("p",undefined,"ext-counter");
+dots.setAttribute("role","group");
+dots.setAttribute("aria-label","Выбор таблицы или графика");
+counter.setAttribute("aria-live","polite");
+let active=-1,current=null,sliding=false,queued=null;
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+const controls=views.map((v,i)=>{
+  const b=el("button");b.type="button";b.title=v.title;
+  b.setAttribute("aria-label",v.title);
+  b.addEventListener("click",()=>select(i));
+  dots.append(b);return b;
+});
+function makeSlide(i){
+  const v=views[i],slide=el("div",undefined,"ext-track ext-slide"),
+    visual=el("div",undefined,"ext-visual");
+  visual.append(el("h3",v.title),v.render());
+  slide.append(visual,explanation(n,v.title,v.custom));
+  return slide;
+}
+function indicate(i){
+  controls.forEach((b,j)=>b.setAttribute("aria-current",String(j===i)));
+  counter.textContent=(i+1)+" / "+views.length+" · "+views[i].title;
+}
+function select(i,direction){
+  const next=(i+views.length)%views.length;
+  if(sliding){queued=next===active?null:{index:next,direction};return}
+  if(next===active)return;
+  const previous=current,dir=direction??(next>active?1:-1);
+  const oldHeight=viewport.getBoundingClientRect().height;
+  const slide=makeSlide(next);
+  active=next;current=slide;indicate(next);
+  if(!previous||reduced.matches||typeof slide.animate!=="function"){
+    viewport.replaceChildren(slide);return;
+  }
+  sliding=true;
+  previous.inert=true;
+  previous.setAttribute("aria-hidden","true");
+  previous.classList.add("ext-slide-outgoing");
+  viewport.append(slide);
+  const newHeight=slide.getBoundingClientRect().height;
+  viewport.classList.add("ext-sliding");
+  const timing={duration:600,easing:"cubic-bezier(.22,.61,.36,1)",fill:"both"};
+  const animations=[
+    previous.animate([{transform:"translate3d(0,0,0)"},{transform:"translate3d("+(-dir*100)+"%,0,0)"}],timing),
+    slide.animate([{transform:"translate3d("+(dir*100)+"%,0,0)"},{transform:"translate3d(0,0,0)"}],timing),
+    viewport.animate([{height:oldHeight+"px"},{height:newHeight+"px"}],timing)
+  ];
+  Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+    previous.remove();
+    animations.forEach(a=>a.cancel());
+    viewport.classList.remove("ext-sliding");
+    sliding=false;
+    const pending=queued;queued=null;
+    if(pending&&viewport.isConnected)select(pending.index,pending.direction);
+  });
+}
+function step(dir){
+  const base=queued?.index??active;
+  select(base+dir,dir);
+}
+dots.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    e.preventDefault();const dir=e.key==="ArrowRight"?1:-1;
+    const next=((queued?.index??active)+dir+views.length)%views.length;
+    step(dir);controls[next].focus();
+  }
+});
+let touch;
+viewport.addEventListener("touchstart",e=>touch=[e.changedTouches[0].clientX,e.changedTouches[0].clientY],{passive:true});
+viewport.addEventListener("touchend",e=>{
+  if(!touch)return;
+  const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);
+  touch=null;
+},{passive:true});
+viewport.addEventListener("touchcancel",()=>touch=null,{passive:true});
+card.append(viewport,dots,counter);holder.append(card);select(0);
+const detail=el("details",undefined,"report-details");detail.append(el("summary","Подробный расчёт и пояснения из отчёта"),narrative(n,k));holder.append(detail)}
 const F={
 4:[["Запас с учётом проникновения",["Σ",["pⱼ","Доля сценария проникновения j"]," · Φ( (",["M","Суммарный запас, дБ"]," − ",["μⱼ","Среднее значение потерь проникновения, дБ"],") / √(",["σSF²","Дисперсия затенения"]," + ",["σO2I,j²","Дисперсия потерь проникновения"],")) = ",["pкр","Вероятность покрытия на краю: 0,90"]]],["Максимально допустимые потери",[["МДП","Допустимые потери распространения, дБ"]," = ",["B","Аппаратный бюджет из пункта 2, дБ"]," − ",["M","Суммарный запас, дБ"]]],["Радиус и межсайтовое расстояние",[["R","Радиус соты, м"]," = min(",["dDL","Дальность DL при PL = МДП DL"],", ",["dUL","Дальность UL при PL = МДП UL"],"); ",["ISD","Расстояние между площадками"]," = 1,5 · ",["R","Радиус соты"]]],["Число сайтов",[["Nₖ","Число площадок класса k"]," = ⌈",["Sₖ","Площадь класса, км²"]," / (3√3/2 · ",["Rₖ²","Квадрат радиуса в км"],")⌉"]],["Трёхмерная дальность",[["d₃D","Пространственное расстояние, м"]," = √(",["d₂D²","Квадрат горизонтального расстояния"]," + (",["hBS","Высота антенны БС"]," − ",["hUE","Высота терминала"],")²)"]]],
 5:[["SINR в точке",[["SINRᵢ","Отношение мощности сигнала к шуму и помехам"]," = ",["Sᵢ","Полезный сигнал в линейной шкале"]," / (",["N","Тепловой шум"]," + ",["η","Нагрузка соседних сот"]," · Σ",["Iᵢⱼ","Мощность мешающего сектора"],")"]],["Эмпирическое распределение",[["Fₓ(x)","Доля наблюдений не выше x"]," = (1/",["n","Количество наблюдений"],") Σ 1(",["Xᵢ","Значение SINR или SE у i-го абонента"]," ≤ x)"]],["Пропускная способность",[["Cсоты","Скорость одного сектора, Мбит/с"]," = ",["SEср","Средняя спектральная эффективность"]," · ",["W","Занятая полоса RB, МГц"]," · ",["ν","Доля кадра"]," · (1 − ",["OH","Служебные ресурсы"],") · ",["KMU","Коэффициент MU-MIMO"],"; ",["Cсайта","Скорость трёхсекторной площадки"]," = 3 · Cсоты"]],["Поправка TDD по UL",[["ΔUL","Оценка снижения МДП UL, дБ"]," ≈ 10 lg(1 / ",["νUL","Доля кадра восходящего канала"],")"]]],

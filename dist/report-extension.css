@@ -21,3 +21,11 @@
 .ext-faq{border-bottom:1px solid #dde4ec;padding:19px 0}.ext-faq summary{font-size:1.15rem;font-weight:650;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:18px}.ext-faq summary::after{content:"+";font-size:1.4rem;color:#637487}.ext-faq[open] summary::after{content:"−"}.ext-faq p{line-height:1.65;color:#465367}
 .ext-faq .report-table{overflow:auto}.ext-links a{display:inline-block;margin:4px 8px 4px 0;font-weight:600;color:#075bb9}
 @media(max-width:850px){.ext-track,.ext-map-workspace{grid-template-columns:1fr}.ext-explain{border-left:0;border-top:1px solid #dfe5ec;padding:18px 0 0}.ext-carousel{padding:16px}.ext-map{min-height:420px}.ext-map-control{max-height:400px}.extension-section{margin-top:44px}}
+
+/* One full carousel page at a time: slide the visual and its explanation together. */
+.ext-viewport{position:relative;min-width:0;overflow:hidden;isolation:isolate;touch-action:pan-y}
+.ext-slide{width:100%;min-width:0;box-sizing:border-box}
+.ext-slide-outgoing{position:absolute;inset:0 auto auto 0;pointer-events:none}
+.ext-sliding .ext-slide{will-change:transform}
+.ext-dots button{transition:width .6s cubic-bezier(.22,.61,.36,1),background .25s ease}
+@media(prefers-reduced-motion:reduce){.ext-dots button{transition:none}}
