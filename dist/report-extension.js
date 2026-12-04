@@ -96,6 +96,13 @@ function makeSlide(i){
     visual=el("div",undefined,"ext-visual");
   if(!v.tableOnly)visual.append(el("h3",v.title));
   visual.append(v.render());
+  if(v.tableOnly&&[4,6,8,9].includes(n)){
+    slide.classList.add("ext-slide-table");
+    const scrollRegion=visual.querySelector(".report-table");
+    scrollRegion.tabIndex=0;
+    scrollRegion.setAttribute("role","region");
+    scrollRegion.setAttribute("aria-label",v.title);
+  }
   slide.append(visual,explanation(n,v.title,v.custom));
   return slide;
 }
