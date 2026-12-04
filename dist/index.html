@@ -14,19 +14,18 @@
   <script src="data/grid.js" defer></script>
   <script src="data/meta.js" defer></script>
   <script src="app.js" defer></script>
-  <script type="importmap">{"imports":{"three":"./3d/vendor/three.module.min.js"}}</script>
-  <script type="module" src="presentation.js"></script>
+  <script type="module" src="presentation.js?v=2"></script>
   <script type="module" src="report.js?v=5"></script>
-  <script type="module" src="report-extension.js?v=5"></script>
+  <script type="module" src="report-extension.js?v=6"></script>
   <link rel="stylesheet" href="report-extension.css?v=3">
-  <link rel="stylesheet" href="sky-blue.css?v=7">
+  <link rel="stylesheet" href="sky-blue.css?v=8">
 </head>
 <body>
   <a class="skip" href="#region">К карте</a>
   <header class="masthead">
     <nav class="wrap nav" aria-label="По странице">
       <a class="wordmark" href="#top"><span class="peak" aria-hidden="true">⌁</span> Покхара</a>
-      <div class="nav-links"><a href="#region">Карта</a><a href="#part-7" data-mode-link="coverage">Покрытие</a><a href="#calc-1">Паспорта</a><a href="#calc-2">Расчёты</a><a href="#calc-8">Сводный план</a><a href="#calc-9">Особый объект</a></div>
+      <div class="nav-links"><a href="#region">Карта</a><a href="#calc-7">Покрытие</a><a href="#calc-1">Паспорта</a><a href="#calc-2">Расчёты</a><a href="#calc-8">Сводный план</a><a href="#calc-9">Особый объект</a></div>
     </nav>
   </header>
 
@@ -51,17 +50,12 @@
     <section class="region wrap" id="region" tabindex="-1" aria-labelledby="region-title">
       <div class="section-intro">
         <div><p class="eyebrow">Радиопланирование · Лабораторная работа 3</p><h2 id="region-title">Карта региона</h2></div>
-        <p>Изучите застройку по ячейкам или переключитесь на покрытие базовых станций на рельефе.</p>
+        <p>Изучите классы застройки и параметры расчётных ячеек на интерактивной карте.</p>
       </div>
       <div class="facts" aria-label="Параметры карты"><span><strong>464,05 км²</strong> площадь</span><span><strong>2 015</strong> ячеек</span><span><strong>500 × 500 м</strong> шаг сетки</span></div>
 
       <div class="map-header">
-        <div class="mode-switch" role="group" aria-label="Режим карты">
-          <button type="button" data-map-mode="grid" aria-controls="grid-panel" aria-pressed="true">Застройка · п. 3</button>
-          <button type="button" data-map-mode="coverage" aria-controls="part-7" aria-pressed="false">Покрытие 3D · п. 7</button>
-          <button type="button" data-map-mode="network" aria-controls="part-8" aria-pressed="false">Сводный план · п. 8</button>
-          <button type="button" data-map-mode="relief" aria-controls="relief-panel" aria-pressed="false">Рельеф застройки</button>
-        </div>
+        <span class="map-mode-title">Застройка · п. 3</span>
         <p id="map-hint">Нажмите на ячейку, чтобы открыть её параметры.</p>
       </div>
 
@@ -150,49 +144,6 @@
   </aside>
       </div>
 
-      <section id="part-7" class="map-card coverage-workspace" aria-label="Карта покрытия пункта 7" hidden>
-        <div id="coverage-view" class="coverage-view">
-          <p id="coverage-loading" role="status">Загружаем рельеф и результаты расчёта…</p>
-          <div class="view-actions" role="group" aria-label="Ракурс">
-            <button type="button" id="coverage-region">Весь регион</button>
-            <button type="button" id="coverage-reset">Расчётный участок</button>
-          </div>
-          <div id="site-markers" class="site-markers" aria-label="Площадки на карте"></div>
-          <div class="coverage-legend" id="coverage-legend" hidden>
-            <strong id="legend-title"></strong>
-            <div class="gradient" id="legend-gradient"></div>
-            <div class="legend-values" id="legend-values"></div>
-          </div>
-        </div>
-        <aside class="coverage-controls" aria-labelledby="coverage-title">
-          <h3 id="coverage-title">Слои покрытия</h3>
-          <label for="coverage-area">Участок и радиослой</label>
-          <select id="coverage-area" disabled></select>
-          <label for="coverage-layer">Показатель</label>
-          <select id="coverage-layer" disabled></select>
-          <label for="coverage-interference">Помехи</label>
-          <select id="coverage-interference" disabled>
-            <option value="all">От всей сети</option>
-            <option value="selected">От выбранных площадок</option>
-          </select>
-          <div id="coverage-summary" class="coverage-summary" aria-live="polite"></div>
-          <div class="site-heading"><h3>Площадки</h3><span id="sites-total"></span></div>
-          <div class="site-actions">
-            <button type="button" id="sites-all" disabled>Выбрать все</button>
-            <button type="button" id="sites-clear" disabled>Снять выбор</button>
-          </div>
-          <p class="help site-help">Маркер — одна площадка. Кнопки ниже — несколько.</p>
-          <div id="site-list" class="site-list" aria-label="Выбор площадок"></div>
-          <p id="site-detail" class="help"></p>
-          <p id="coverage-point" class="help" aria-live="polite">Нажмите на расчётный участок, чтобы увидеть значение в точке.</p>
-          <a class="method-link" href="#calc-7">Методика покрытия · п. 7</a>
-        </aside>
-      </section>
-
-      <section id="part-8" class="map-card ext-map-workspace" hidden aria-label="Сводная карта пункта 8"><div id="network-map" class="ext-map"></div><aside class="ext-map-control"><h3>Сводная сеть</h3><p class="ext-warning">Реконструкция по квотам отчёта, не исходное размещение MATLAB. Координаты плана отсутствуют в репозитории.</p><label for="network-year">Год</label><select id="network-year"><option>2026</option><option>2031</option></select><div id="network-layers"></div><div id="network-summary"></div><p><a href="#calc-8">Расчёты и исходные таблицы · п. 8</a></p></aside><aside class="ext-drawer" id="network-drawer" hidden></aside></section>
-      <div id="relief-panel" class="map-card" hidden>
-        <iframe title="Трёхмерная карта классов застройки" data-src="3d/" allowfullscreen></iframe>
-      </div>
     </section>
 
     <div class="report-stage wrap" id="methodology">

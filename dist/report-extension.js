@@ -1,7 +1,7 @@
 import {reportSections,reportTables,reportURL} from "./report-extension-data.js";
 import {currentRole,onRoleChange} from "./role-state.js";
 import {loadScenarios,fieldFor,MODELS,METRICS} from "./coverage-data.js";
-import {initNetwork,initSpecialMap} from "./network-extension.js";
+import {initSpecialMap} from "./network-extension.js";
 const $=id=>document.getElementById(id);
 function el(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}
 function link(text,href){const a=el("a",text);a.href=href;return a}
@@ -37,7 +37,7 @@ const wasOpen=!!previousDetails?.open;
 const previousNarrativeScroll=previousDetails?.querySelector(".ext-narrative")?.scrollTop||0;
 const previousVisualScroll=holder.querySelector(".ext-slide:not(.ext-slide-outgoing) .ext-visual")?.scrollTop||0;
 const previousExplainScroll=holder.querySelector(".ext-slide:not(.ext-slide-outgoing) .ext-explain")?.scrollTop||0;
-const ids=tables[n][k]||tables[n].shared||[];const views=[{title:"Таблицы и результаты",render:()=>{const v=el("div");ids.forEach(id=>v.append(table(id)));if(n===7){v.append(el("h3","Расчётные участки и площадки"),el("p","Семь площадок на роль, три сектора на площадку. Выберите визуализацию ниже."));const a=link("Открыть интерактивную карту 3D","#part-7");a.dataset.modeLink="coverage";v.append(a)}return v}},...chartViews(n,k)];
+const ids=tables[n][k]||tables[n].shared||[];const views=[{title:"Таблицы и результаты",render:()=>{const v=el("div");ids.forEach(id=>v.append(table(id)));if(n===7){v.append(el("h3","Расчётные участки и площадки"),el("p","Семь площадок на роль, три сектора на площадку. Выберите визуализацию ниже."));}return v}},...chartViews(n,k)];
 if(n===7)for(let model=0;model<3;model++)for(const metric of ["signal","sinr"]){const title=MODELS[model]+" · "+METRICS[metric].name;views.push({title,render:()=>heatView(k,model,metric),custom:[metric==="signal"?"Мощность наиболее сильного сектора на ресурсном блоке, дБм.":"Отношение мощности полезного сигнала к помехам и тепловому шуму, дБ.",model===2?"Потери Longley–Rice из данных 3D-карты репозитория. Рельеф этой карты отличается от GMTED2010 в исходном MATLAB Site Viewer.":model===1?"Параметры close-in: α = 3,908, d₀ = 9,79 м. Используются сохранённые потери без случайного затенения.":"Собственная модель потерь MATLAB, без случайного затенения. Используются сохранённые поля.",metric==="sinr"?"Показывает, где соседние сектора мешают приёму, даже если сигнал сильный.":"Помогает оценить дальность сигнала и выявить радиотени."]})}
 if(n===7){const a=link("Оригинальные графики и дополнительные проверки CloudRF / трассировки лучей",reportURL);a.target="_blank";const p=el("p");p.append(a);holder.replaceChildren(p)}else holder.replaceChildren();
 const card=el("div",undefined,"ext-carousel"),
@@ -164,8 +164,8 @@ const F={
 };
 for(const [n,formulas] of Object.entries(F)){const node=$("ext-formula-"+n);for(const [title,parts] of formulas){const card=el("article",undefined,"formula-card"),row=el("div",undefined,"formula-line");card.append(el("h4",title));for(const p of parts){if(Array.isArray(p)){const b=el("button",p[0],"formula-term");b.type="button";b.dataset.definition=p[1];b.setAttribute("aria-label",p[0]+". "+p[1]);row.append(b)}else row.append(p)}card.append(row,el("p","Пункт "+n,"formula-number"));node.append(card)}}
 for(const n of [4,5,6,7])build(n,currentRole());onRoleChange(k=>{for(const n of [4,5,6,7])build(n,k)});build(8,"shared");build(9,"shared");
-const a=link("Открыть сводную карту пункта 8","#part-8");$("ext-content-8").prepend(a);
+
 const special=el("div",undefined,"map-card ext-map-workspace");special.innerHTML='<div id="special-map" class="ext-map" aria-label="Карта холма Анаду"></div><aside class="ext-map-control"><h3>Холм Анаду</h3><p>Выберите точку или станцию. Круги показывают аналитический радиус, не поле Longley–Rice.</p><label><input id="special-macro" type="checkbox" checked> Макросайт LTE B8</label><label><input id="special-small" type="checkbox" checked> Малые соты LTE B7</label><p><a href="#calc-4">Как получены радиусы · п. 4</a></p></aside><aside id="special-drawer" class="ext-drawer" hidden></aside>'; $("ext-content-9").prepend(special);
 const questions=[["А · Как удвоение трафика за пять лет влияет на план?","9.2.1"],["Б · Какой шаблон TDD оптимален для Покхары?","9.2.2"],["В · Как различаются модели UMa NLOS, Longley–Rice и трассировка лучей?","9.2.3"]];
 for(const [q,sub] of questions){const d=el("details",undefined,"ext-faq");d.append(el("summary",q));for(const p of reportSections[9].items.filter(x=>x.sub===sub&&!x.heading&&!/^График /.test(x.text)))d.append(el("p",p.text));if(sub==="9.2.2")d.append(table(35));const ls=el("div",undefined,"ext-links");ls.append(link("Пункт 6","#calc-6"),link("Пункт 7","#calc-7"),link("Пункт 8","#calc-8"));d.append(ls);$("ext-faq").append(d)}
-document.addEventListener("pokhara:network-shown",initNetwork);if(location.hash==="#part-8")requestAnimationFrame(initNetwork);const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){initSpecialMap();observer.disconnect()}},{rootMargin:"400px"});observer.observe(special);
+const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){initSpecialMap();observer.disconnect()}},{rootMargin:"400px"});observer.observe(special);
