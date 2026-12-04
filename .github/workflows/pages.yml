@@ -23,7 +23,7 @@ jobs:
       pages: write
       id-token: write
     environment:
-      name: github-pages
+      name: github-pages-alt
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out the site
