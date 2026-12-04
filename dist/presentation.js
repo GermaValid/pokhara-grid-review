@@ -38,6 +38,14 @@ for (const button of document.querySelectorAll("[data-map-mode]")) {
 for (const link of document.querySelectorAll("[data-mode-link]")) {
   link.addEventListener("click", () => showMode(link.dataset.modeLink));
 }
+document.addEventListener("click", event => {
+  const link = event.target.closest("[data-cell-link]");
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  showMode("grid");
+  requestAnimationFrame(() => document.dispatchEvent(new CustomEvent("pokhara:open-cell", {
+    detail: Number(link.dataset.cellLink)
+  })));
+});
 window.addEventListener("hashchange", () => {
   if (location.hash === "#part-7") showMode("coverage");
 });

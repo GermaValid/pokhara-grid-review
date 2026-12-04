@@ -9,19 +9,21 @@
   <link rel="stylesheet" href="vendor/leaflet.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="presentation.css">
+  <link rel="stylesheet" href="report.css">
   <script src="vendor/leaflet.js" defer></script>
   <script src="data/grid.js" defer></script>
   <script src="data/meta.js" defer></script>
   <script src="app.js" defer></script>
   <script type="importmap">{"imports":{"three":"./3d/vendor/three.module.min.js"}}</script>
   <script type="module" src="presentation.js"></script>
+  <script type="module" src="report.js"></script>
 </head>
 <body>
   <a class="skip" href="#region">К карте</a>
   <header class="masthead">
     <nav class="wrap nav" aria-label="По странице">
       <a class="wordmark" href="#top"><span class="peak" aria-hidden="true">⌁</span> Покхара</a>
-      <div class="nav-links"><a href="#region">Карта</a><a href="#part-7" data-mode-link="coverage">Покрытие</a><a href="#calculations">Расчёты</a></div>
+      <div class="nav-links"><a href="#region">Карта</a><a href="#part-7" data-mode-link="coverage">Покрытие</a><a href="#calc-1">Паспорта</a><a href="#calc-2">Расчёты</a></div>
     </nav>
   </header>
 
@@ -188,21 +190,68 @@
       </div>
     </section>
 
-    <section class="calculations wrap" aria-labelledby="calculations" id="methodology">
-      <div class="section-intro"><div><p class="eyebrow">Методика</p><h2 id="calculations">Как считали</h2></div></div>
-      <div class="method-grid">
-        <article class="method" id="calc-2">
-          <p class="eyebrow">Пункт 2</p><h3>Бюджет радиолинии</h3>
-          <p>Для LTE B8 порог SINR на краю соты составляет −1,99 дБ в DL и −4,24 дБ в UL. Аппаратные бюджеты составляют 158,48 и 144,96 дБ соответственно. Для UL выбрано 18 ресурсных блоков.</p>
-        </article>
-        <article class="method" id="calc-3">
-          <p class="eyebrow">Пункт 3</p><h3>Сетка и застройка</h3>
-          <p>BCR — доля площади ячейки под контурами зданий. FAR — BCR, умноженный на средневзвешенную этажность. Пять ячеек дополнительно сверены со спутниковыми снимками.</p>
-          <p>Оценка населения ячейки пропорциональна произведению её FAR и площади. Для нормировки использовано население муниципалитета 513 504 человека. Данные OSM сохранены 18.11.2026.</p>
-        </article>
+    <div class="report-stage wrap" id="methodology">
+      <aside class="role-rail">
+        <div class="role-selector" role="group" aria-label="Роль во всех расчётах">
+          <button type="button" class="role-button" data-role="a" aria-pressed="true" aria-label="Роль А, LTE B8"><strong>А</strong><span>LTE B8</span></button>
+          <button type="button" class="role-button" data-role="b" aria-pressed="false" aria-label="Роль Б, LTE B7"><strong>Б</strong><span>LTE B7</span></button>
+          <button type="button" class="role-button" data-role="c" aria-pressed="false" aria-label="Роль В, 5G NR n41"><strong>В</strong><span>NR n41</span></button>
+        </div>
+      </aside>
+      <div class="report-flow">
+        <section class="report-section" id="calc-1" aria-labelledby="passport-heading">
+          <header class="report-heading">
+            <p class="eyebrow">Пункт 1</p>
+            <h2 id="passport-heading">Паспорт радиослоя</h2>
+            <p>Выберите роль слева. Источники в таблице открываются справа на нужной странице.</p>
+          </header>
+          <div class="report-table" id="passport-table"></div>
+          <div id="passport-frame" class="frame-panel"></div>
+          <div id="passport-formulas" class="formula-grid" aria-label="Формулы паспорта"></div>
+        </section>
+
+        <section class="report-section" id="calc-2" aria-labelledby="calculations">
+          <header class="report-heading">
+            <p class="eyebrow">Пункт 2</p>
+            <h2 id="calculations">Бюджет радиолинии</h2>
+            <p>DL — от базовой станции к терминалу. UL — от терминала к базовой станции. Наведите указатель на обозначение в формуле или нажмите на него для пояснения.</p>
+          </header>
+          <div id="budget-formulas" class="formula-grid" aria-label="Основные формулы бюджета"></div>
+          <div class="budget-overview" id="budget-overview"></div>
+          <div class="table-toolbar">
+            <button type="button" class="report-source" data-source="budgetTemplate">TR 37.910 · приложение C.2</button>
+            <button type="button" class="report-source" data-source="methodBudget">Методика · табл. 6</button>
+          </div>
+          <div class="report-table" id="budget-table"></div>
+          <p class="report-note" id="budget-choice"></p>
+          <details class="report-details">
+            <summary>Балансировка и канальное моделирование</summary>
+            <div class="report-secondary" id="budget-secondary"></div>
+            <div id="budget-check-formulas" class="formula-grid" aria-label="Формулы проверки бюджета"></div>
+          </details>
+        </section>
+
+        <section class="report-section" id="calc-3" aria-labelledby="region-data-heading">
+          <header class="report-heading">
+            <p class="eyebrow">Пункт 3 · данные для всех ролей</p>
+            <h2 id="region-data-heading">Площадь и застройка</h2>
+            <p>2 015 ячеек по 500 × 500 м с обрезкой по границе муниципалитета. Пять ячеек дополнительно сверены со спутниковыми снимками.</p>
+          </header>
+          <div class="budget-overview region-facts" aria-label="Площадь муниципалитета">
+            <div><strong>464,24 км²</strong><span>Официальная площадь</span></div>
+            <div><strong>464,047 км²</strong><span>Площадь по границе OSM</span></div>
+            <div><strong>0,193 км²</strong><span>Разница · около 0,04 %</span></div>
+          </div>
+          <div id="region-formulas" class="formula-grid" aria-label="Формулы для ячеек и населения"></div>
+          <div class="report-table" id="cell-corrections-table"></div>
+          <div class="report-table" id="region-areas-table"></div>
+        </section>
+
+        <div class="method-grid report-continuation">
         <article class="method" id="calc-4">
           <p class="eyebrow">Пункт 4</p><h3>Радиус соты</h3>
-          <p>Из бюджета вычитается запас на затенение и проникновение. Для плотной застройки на радиус влияет UL: при МДП 116,53 дБ расчёт даёт около 456 м и межсайтовое расстояние 684 м.</p>
+          <p>Из бюджета вычитается запас на затенение и проникновение. Радиус ограничивает направление с меньшей дальностью.</p>
+          <p id="role-radius"></p>
         </article>
         <article class="method" id="calc-7">
           <p class="eyebrow">Пункт 7</p><h3>Покрытие и помехи</h3>
@@ -211,9 +260,26 @@
           <p>Карта показывает DL на сетках трёх участков. В отчёте отдельно приведены профили CloudRF и трассировка лучей для квартала Бироуты.</p>
           <a class="method-link" href="#region" data-mode-link="coverage">Открыть покрытие 3D</a>
         </article>
+        </div>
       </div>
-    </section>
+    </div>
   </main>
+
+  <aside class="reference-drawer" id="reference-drawer" aria-labelledby="reference-title" aria-hidden="true" inert>
+    <header class="reference-head">
+      <div><p class="eyebrow">Источник</p><h2 id="reference-title"></h2></div>
+      <button type="button" id="reference-close" aria-label="Закрыть источник">×</button>
+    </header>
+    <p id="reference-location"></p>
+    <div id="reference-body"></div>
+    <div class="reference-actions">
+      <a class="reference-link" id="reference-link" target="_blank" rel="noopener">Открыть оригинал в новой вкладке</a>
+      <input type="file" id="method-file" accept=".pdf,application/pdf" hidden>
+      <button type="button" class="report-source" id="method-pick" hidden>Выбрать PDF методички</button>
+      <span class="reference-status" id="method-file-status" role="status" hidden></span>
+    </div>
+  </aside>
+  <div class="formula-tip" id="formula-tip" role="tooltip" hidden></div>
 
   <footer class="wrap credits">
     <span>МГТУ им. Н. Э. Баумана · Радиочастотное планирование LTE и 5G NR</span>

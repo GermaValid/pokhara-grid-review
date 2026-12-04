@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "./3d/vendor/OrbitControls.js";
 import { ReliefCanvas } from "./3d/relief-canvas.js";
 import { MODELS, METRICS, fieldFor, loadScenarios } from "./coverage-data.js";
+import { chooseRole, currentRole, onRoleChange } from "./role-state.js";
 
 const $ = id => document.getElementById(id);
 const rgb = ["#31215a", "#453ba0", "#3572b6", "#35afbf", "#b8e3b2", "#f7e28b"];
@@ -360,7 +361,7 @@ export async function initialiseCoverage() {
     }
   }
   area.add(new Option("Все участки · 21 площадка", "all"));
-  area.value = "a";
+  area.value = currentRole();
   const grouped = new Map();
   for (const item of layers) {
     const label = item.type === "difference" || item.type === "serving" ? "Сравнение и обслуживание" : MODELS[item.model];
@@ -384,7 +385,15 @@ export async function initialiseCoverage() {
     fit();
     refresh();
   }
-  area.addEventListener("change", changeArea);
+  area.addEventListener("change", () => {
+    if (area.value !== "all") chooseRole(area.value);
+    changeArea();
+  });
+  onRoleChange(role => {
+    if (role === area.value) return;
+    area.value = role;
+    changeArea();
+  });
   $("sites-all").addEventListener("click", () => {
     for (const scenario of visibleScenarios()) for (const site of scenario.sites) selected.add(site.id);
     refresh();

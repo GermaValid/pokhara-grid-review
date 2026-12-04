@@ -176,6 +176,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const overview = () => map.fitBounds(polygons.getBounds(), { padding: [16, 16], animate: false });
   overview();
   document.addEventListener("pokhara:grid-shown", () => map.invalidateSize());
+  document.addEventListener("pokhara:open-cell", event => {
+    if (features.has(event.detail)) selectCell(event.detail, true);
+  });
   byId("overview").addEventListener("click", overview);
   byId("open-review").addEventListener("click", () => toggleDrawer(!drawer.classList.contains("is-open")));
   byId("close-drawer").addEventListener("click", () => {
