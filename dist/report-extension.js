@@ -79,11 +79,9 @@ if(n===7)for(let model=0;model<3;model++)for(const metric of ["signal","sinr"]){
 if(n===7){const a=link("Оригинальные графики и дополнительные проверки CloudRF / трассировки лучей",reportURL);a.target="_blank";const p=el("p");p.append(a);holder.replaceChildren(p)}else holder.replaceChildren();
 const card=el("div",undefined,"ext-carousel"),
   viewport=el("div",undefined,"ext-viewport"),
-  dots=el("div",undefined,"ext-dots"),
-  counter=el("p",undefined,"ext-counter");
+  dots=el("div",undefined,"ext-dots");
 dots.setAttribute("role","group");
 dots.setAttribute("aria-label","Выбор таблицы или графика");
-counter.setAttribute("aria-live","polite");
 let active=-1,current=null,sliding=false,queued=null;
 const controls=views.map((v,i)=>{
   const b=el("button");b.type="button";b.title=v.title;
@@ -108,7 +106,7 @@ function makeSlide(i){
 }
 function indicate(i){
   controls.forEach((b,j)=>b.setAttribute("aria-current",String(j===i)));
-  counter.textContent=(i+1)+" / "+views.length+" · "+views[i].title;
+  dots.setAttribute("aria-label","Выбор таблицы или графика: "+(i+1)+" из "+views.length+" · "+views[i].title);
 }
 function select(i,direction){
   const next=(i%views.length+views.length)%views.length;
@@ -184,7 +182,7 @@ viewport.addEventListener("touchend",e=>{
   touch=null;
 },{passive:true});
 viewport.addEventListener("touchcancel",()=>touch=null,{passive:true});
-card.append(viewport,dots,counter);holder.append(card);
+card.append(viewport,dots);holder.append(card);
 const matching=previousSelection?views.findIndex(v=>v.title===previousSelection.title):-1;
 const initial=matching>=0?matching:(previousSelection?.index<views.length?previousSelection.index:0);
 select(initial);
@@ -207,7 +205,7 @@ const F={
 8:[["Доступность слоя",[["d","Расстояние до ближайшей площадки"]," ≤ ",["Rₖ","Радиус для класса местности в точке приёма"]]],["Допустимая ёмкость",[["Cдоп","Допустимая суммарная ёмкость"]," = ",["u","Загрузка 70%"]," · Σ",["Cⱼ","Пропускная способность установки j"]]]],
 9:[["Условие связи",[["Lтр","Потери по трассе с учётом рельефа"]," ≤ ",["МДП","Максимально допустимые потери"]]],["Спрос и необходимая ёмкость",[["T","Суммарная нагрузка в час пик"]," = ",["Nаб","Расчётное число абонентов"]," · ",["rаб","Нагрузка одного абонента"],"; ",["Cтр","Требуемая ёмкость"]," = T / ",["u","Допустимая загрузка"]]]]
 };
-for(const [n,formulas] of Object.entries(F)){const node=$("ext-formula-"+n);for(const [title,parts] of formulas){const card=el("article",undefined,"formula-card"),row=el("div",undefined,"formula-line");card.append(el("h4",title));for(const p of parts){if(Array.isArray(p)){const b=el("button",p[0],"formula-term");b.type="button";b.dataset.definition=p[1];b.setAttribute("aria-label",p[0]+". "+p[1]);row.append(b)}else row.append(p)}card.append(row,el("p","Пункт "+n,"formula-number"));node.append(card)}}
+for(const [n,formulas] of Object.entries(F)){const node=$("ext-formula-"+n);for(const [title,parts] of formulas){const card=el("article",undefined,"formula-card"),row=el("div",undefined,"formula-line");card.append(el("h4",title));for(const p of parts){if(Array.isArray(p)){const b=el("button",p[0],"formula-term");b.type="button";b.dataset.definition=p[1];b.setAttribute("aria-label",p[0]+". "+p[1]);row.append(b)}else row.append(p)}card.append(row);node.append(card)}}
 for(const n of [4,5,6,7])build(n,currentRole());onRoleChange(k=>{for(const n of [4,5,6,7])build(n,k)});build(8,"shared");build(9,"shared");
 
 const special=el("div",undefined,"map-card ext-map-workspace");special.innerHTML='<div id="special-map" class="ext-map" aria-label="Карта холма Анаду"></div><aside class="ext-map-control"><h3>Холм Анаду</h3><p>Выберите точку или станцию. Круги показывают аналитический радиус, не поле Longley–Rice.</p><label><input id="special-macro" type="checkbox" checked> Макросайт LTE B8</label><label><input id="special-small" type="checkbox" checked> Малые соты LTE B7</label><p><a href="#calc-4">Как получены радиусы · п. 4</a></p></aside><aside id="special-drawer" class="ext-drawer" hidden></aside>'; $("ext-content-9").prepend(special);
