@@ -97,3 +97,12 @@ button,select,input,textarea{font:inherit}
 @media(max-width:730px){.wrap{width:calc(100% - 32px)}.report-stage{grid-template-columns:56px minmax(0,1fr);column-gap:14px}.report-stage-final{display:block}.role-button{border-radius:15px;gap:3px}.role-button strong{font-size:1.75rem}.role-button span{font-size:.63rem}.section-intro h2,.report-heading h2{font-size:clamp(2rem,7vw,3.55rem)}.formula-card{padding:16px}.nav-links{font-size:.75rem;gap:10px}.ext-carousel{padding:16px}.report-table th,.report-table td{padding:11px 12px}.budget-overview>div{padding:12px}.ext-narrative{padding:16px}}
 @media(max-width:440px){.wrap{width:calc(100% - 24px)}.report-stage{grid-template-columns:44px minmax(0,1fr);column-gap:9px}.role-button{border-radius:12px}.role-button strong{font-size:1.4rem}.role-button span{font-size:.53rem}.nav-links{gap:8px;font-size:.69rem}.ext-carousel{padding:12px}.ext-dots{padding-inline:7px}.ext-dots button,.ext-dots button[aria-current=true]{width:25px}.ext-dots button[aria-current=true]::before{width:21px}#budget-overview{height:320px}#budget-choice{height:9em}#passport-frame{height:210px}}
 @media(prefers-reduced-motion:reduce){.role-content-enter{animation:none}}
+
+/* Compact Sky Blue pagination, with a larger invisible hit target. */
+.ext-dots{height:20px;padding:4px 9px;margin-top:22px;border-radius:999px;position:relative}
+.ext-dots button,.ext-dots button[aria-current=true]{width:24px;height:20px}
+.ext-dots button::after{inset:-10px 0}
+.ext-dots button::before{width:5px;height:5px}
+.ext-dots button[aria-current=true]::before{width:19px}
+.ext-counter{margin-top:8px}
+@media(max-width:440px){.ext-dots{padding-inline:7px}.ext-dots button,.ext-dots button[aria-current=true]{width:20px}.ext-dots button[aria-current=true]::before{width:16px}}
