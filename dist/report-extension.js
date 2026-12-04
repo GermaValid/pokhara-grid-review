@@ -76,7 +76,7 @@ const ids=tables[n][k]||tables[n].shared||[];
 const views=n===7?[]:ids.map(tableView);
 views.push(...chartViews(n,k));
 if(n===7)for(let model=0;model<3;model++)for(const metric of ["signal","sinr"]){const title=MODELS[model]+" · "+METRICS[metric].name;views.push({title,render:()=>heatView(k,model,metric),custom:[metric==="signal"?"Мощность наиболее сильного сектора на ресурсном блоке, дБм.":"Отношение мощности полезного сигнала к помехам и тепловому шуму, дБ.",model===2?"Потери Longley–Rice из данных 3D-карты репозитория. Рельеф этой карты отличается от GMTED2010 в исходном MATLAB Site Viewer.":model===1?"Параметры close-in: α = 3,908, d₀ = 9,79 м. Используются сохранённые потери без случайного затенения.":"Собственная модель потерь MATLAB, без случайного затенения. Используются сохранённые поля.",metric==="sinr"?"Показывает, где соседние сектора мешают приёму, даже если сигнал сильный.":"Помогает оценить дальность сигнала и выявить радиотени."]})}
-if(n===7){const a=link("Оригинальные графики и дополнительные проверки CloudRF / трассировки лучей",reportURL);a.target="_blank";const p=el("p");p.append(a);holder.replaceChildren(p)}else holder.replaceChildren();
+holder.replaceChildren();
 const card=el("div",undefined,"ext-carousel"),
   viewport=el("div",undefined,"ext-viewport"),
   dots=el("div",undefined,"ext-dots");

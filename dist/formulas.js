@@ -165,10 +165,7 @@ export function renderFormulas(target, entries) {
       }
       slot.append(row);
     }
-    const labelNumber = document.createElement("p");
-    labelNumber.className = "formula-number";
-    labelNumber.textContent = /^\d/.test(number) ? "(" + number + ")" : number;
-    article.append(title, slot, labelNumber);
+    article.append(title, slot);
     target.append(article);
   }
 }

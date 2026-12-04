@@ -15,8 +15,8 @@
   <script src="data/meta.js" defer></script>
   <script src="app.js?v=3" defer></script>
   <script type="module" src="presentation.js?v=3"></script>
-  <script type="module" src="report.js?v=5"></script>
-  <script type="module" src="report-extension.js?v=10"></script>
+  <script type="module" src="report.js?v=6"></script>
+  <script type="module" src="report-extension.js?v=11"></script>
   <link rel="stylesheet" href="report-extension.css?v=3">
   <link rel="stylesheet" href="sky-blue.css?v=12">
 </head>
@@ -120,7 +120,6 @@
           <header class="report-heading">
             <p class="eyebrow">Пункт 1</p>
             <h2 id="passport-heading">Паспорт радиослоя</h2>
-            <p>Выберите роль слева. Источники в таблице открываются справа на нужной странице.</p>
           </header>
           <div class="report-table" id="passport-table"></div>
           <div id="passport-frame" class="frame-panel"></div>
@@ -131,7 +130,6 @@
           <header class="report-heading">
             <p class="eyebrow">Пункт 2</p>
             <h2 id="calculations">Бюджет радиолинии</h2>
-            <p>DL — от базовой станции к терминалу. UL — от терминала к базовой станции. Наведите указатель на обозначение в формуле или нажмите на него для пояснения.</p>
           </header>
           <div id="budget-formulas" class="formula-grid" aria-label="Основные формулы бюджета"></div>
           <div class="budget-overview" id="budget-overview"></div>
@@ -152,7 +150,6 @@
           <header class="report-heading">
             <p class="eyebrow">Пункт 3 · данные для всех ролей</p>
             <h2 id="region-data-heading">Площадь и застройка</h2>
-            <p>2 015 ячеек по 500 × 500 м с обрезкой по границе муниципалитета. Пять ячеек дополнительно сверены со спутниковыми снимками.</p>
           </header>
           <div class="budget-overview region-facts" aria-label="Площадь муниципалитета">
             <div><strong>464,24 км²</strong><span>Официальная площадь</span></div>
@@ -164,7 +161,7 @@
           <div class="report-table" id="region-areas-table"></div>
         </section>
 
-        <p id="role-radius" hidden></p><section class="report-section extension-section" id="calc-4"><header class="report-heading"><p class="eyebrow">Пункт 4</p><h2>Покрытие. Радиус соты</h2><p>От допустимых потерь до количества площадок.</p></header><div class="formula-grid" id="ext-formula-4"></div><div id="ext-content-4"></div></section><section class="report-section extension-section" id="calc-5"><header class="report-heading"><p class="eyebrow">Пункт 5</p><h2>Системное моделирование</h2><p>Как соседние соты влияют на качество связи и скорость.</p></header><div class="formula-grid" id="ext-formula-5"></div><div id="ext-content-5"></div></section><section class="report-section extension-section" id="calc-6"><header class="report-heading"><p class="eyebrow">Пункт 6</p><h2>Трафик и ёмкость</h2><p>Сколько площадок потребуется сегодня и через пять лет.</p></header><div class="formula-grid" id="ext-formula-6"></div><div id="ext-content-6"></div></section><section class="report-section extension-section" id="calc-7"><header class="report-heading"><p class="eyebrow">Пункт 7</p><h2>Карты покрытия и SINR</h2><p>От расчётной модели к реальному рельефу.</p></header><div class="formula-grid" id="ext-formula-7"></div><div id="ext-content-7"></div></section></div></div><div class="report-stage wrap report-stage-final"><div class="report-flow"><section class="report-section extension-section" id="calc-8"><header class="report-heading"><p class="eyebrow">Пункт 8</p><h2>Сводный многослойный план</h2><p>Три радиослоя, общие площадки и два горизонта планирования.</p></header><div class="formula-grid" id="ext-formula-8"></div><div id="ext-content-8"></div></section><section class="report-section extension-section" id="calc-9"><header class="report-heading"><p class="eyebrow">Пункт 9</p><h2>Особый объект</h2><p>Холм Анаду, склон Ранибан и причал Boat Ghat.</p></header><div class="formula-grid" id="ext-formula-9"></div><div id="ext-content-9"></div></section><section class="report-section extension-section" id="calc-92"><header class="report-heading"><p class="eyebrow">Пункт 9.2</p><h2>Исследовательские вопросы</h2><p>Три вопроса — три инженерных решения.</p></header><div id="ext-faq"></div></section></div></div>
+        <p id="role-radius" hidden></p><section class="report-section extension-section" id="calc-4"><header class="report-heading"><p class="eyebrow">Пункт 4</p><h2>Покрытие. Радиус соты</h2></header><div class="formula-grid" id="ext-formula-4"></div><div id="ext-content-4"></div></section><section class="report-section extension-section" id="calc-5"><header class="report-heading"><p class="eyebrow">Пункт 5</p><h2>Системное моделирование</h2></header><div class="formula-grid" id="ext-formula-5"></div><div id="ext-content-5"></div></section><section class="report-section extension-section" id="calc-6"><header class="report-heading"><p class="eyebrow">Пункт 6</p><h2>Трафик и ёмкость</h2></header><div class="formula-grid" id="ext-formula-6"></div><div id="ext-content-6"></div></section><section class="report-section extension-section" id="calc-7"><header class="report-heading"><p class="eyebrow">Пункт 7</p><h2>Карты покрытия и SINR</h2></header><div class="formula-grid" id="ext-formula-7"></div><div id="ext-content-7"></div></section></div></div><div class="report-stage wrap report-stage-final"><div class="report-flow"><section class="report-section extension-section" id="calc-8"><header class="report-heading"><p class="eyebrow">Пункт 8</p><h2>Сводный многослойный план</h2></header><div class="formula-grid" id="ext-formula-8"></div><div id="ext-content-8"></div></section><section class="report-section extension-section" id="calc-9"><header class="report-heading"><p class="eyebrow">Пункт 9</p><h2>Особый объект</h2></header><div class="formula-grid" id="ext-formula-9"></div><div id="ext-content-9"></div></section><section class="report-section extension-section" id="calc-92"><header class="report-heading"><p class="eyebrow">Пункт 9.2</p><h2>Исследовательские вопросы</h2></header><div id="ext-faq"></div></section></div></div>
   </main>
 
   <aside class="reference-drawer" id="reference-drawer" aria-labelledby="reference-title" aria-hidden="true" inert>
