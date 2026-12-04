@@ -24,7 +24,7 @@ function element(tag, text, className) {
 function table(caption, headings, data, headerColumn = 0) {
   const grid = element("table");
   const title = grid.createCaption();
-  title.textContent = caption;
+  title.textContent = caption.replace(/^Таблиц[аы]\s+\d+(?:[.,]\d+)*(?:[–-]\d+(?:[.,]\d+)*)?\s*(?:[.·]\s*)?/, "");
   const header = grid.createTHead().insertRow();
   headings.forEach(label => {
     const th = element("th", label);
@@ -102,7 +102,7 @@ function renderRole(key) {
   const passport = role.passport.map(([label, value, refs]) => [
     label, value, sourceGroup(refs.map(source => key === "b" && source === "lteTbs" ? "lteTbsB7" : source))
   ]);
-  $("passport-table").replaceChildren(table("Таблица " + role.passportId + " · " + role.layer, ["Параметр", "Значение", "Источники"], passport));
+  $("passport-table").replaceChildren(table("Паспорт радиослоя · " + role.layer, ["Параметр", "Значение", "Источники"], passport));
   $("passport-frame").replaceChildren(frame(key));
   const stats = $("budget-overview");
   const inputs = [
@@ -115,19 +115,19 @@ function renderRole(key) {
     item.append(element("span", name), element("strong", value), element("small", "DL / UL"));
     return item;
   }));
-  const caption = (key === "c" ? "Таблицы " : "Таблица ") + role.budgetId + " · " + role.layer;
+  const caption = "Бюджет радиолинии · " + role.layer;
   $("budget-table").replaceChildren(table(caption, ["TR 37.910", "Величина", "DL", "UL"], role.budget, 1));
   $("budget-choice").textContent = role.summary;
   $("role-radius").textContent = role.layer + " · " + role.radius;
   const secondary = $("budget-secondary");
   secondary.replaceChildren();
   if (role.balance.length) {
-    secondary.append(table("Таблица " + role.balanceId + " · Балансировка " + role.layer, ["Величина", "По заданию", "После балансировки"], role.balance));
+    secondary.append(table("Балансировка · " + role.layer, ["Величина", "По заданию", "После балансировки"], role.balance));
   } else {
     secondary.append(element("p", "Разница аппаратных бюджетов — 19,26 дБ. В расчёте для городской застройки 221 м по UL ограничивают радиус при дальности DL 693 м.", "report-note"));
   }
   if (role.phy.length) {
-    secondary.append(table("Таблица " + role.phyId + " · Канальное моделирование " + role.layer, ["Параметр", "DL (PDSCH)", "UL (PUSCH)"], role.phy));
+    secondary.append(table("Канальное моделирование · " + role.layer, ["Параметр", "DL (PDSCH)", "UL (PUSCH)"], role.phy));
   } else {
     secondary.append(table("Канальное моделирование · 5G NR n41", ["Параметр", "DL", "UL"], [
       ["MCS", "2", "0"], ["Модуляция", "QPSK", "QPSK"], ["Кодовая скорость", "308/1024", "120/1024"],
@@ -152,10 +152,10 @@ function reviewLink(id) {
 
 function renderShared() {
   const rows = checkedCells.map(([id, ...status]) => [reviewLink(id), ...status]);
-  $("cell-corrections-table").append(table("Таблица 3.1 · Пять проверенных ячеек", [
+  $("cell-corrections-table").append(table("Пять проверенных ячеек", [
     "Ячейка", "BCR до, %", "FAR до", "Класс до", "BCR после, %", "FAR после", "Класс после"
   ], rows));
-  $("region-areas-table").append(table("Таблица 3.2 · Площади классов и оценка населения", [
+  $("region-areas-table").append(table("Площади классов и оценка населения", [
     "Показатель", "Плотная городская", "Городская", "Пригородная", "Открытая", "Итого"
   ], regionalAreas));
   renderFormulas($("passport-formulas"), formulas.passport);
@@ -166,7 +166,7 @@ function renderShared() {
 
 function methodExcerpt(key) {
   if (key === "variant") {
-    const grid = table("Таблица 14 · Вариант 9", ["Роль", "Радиослой", "Полоса", "Антенна", "Скорость DL / UL"], [
+    const grid = table("Вариант 9", ["Роль", "Радиослой", "Полоса", "Антенна", "Скорость DL / UL"], [
       ["А", "LTE B8 · FDD", "10 МГц", "4T4R / 32", "3 Мбит/с / 512 кбит/с"],
       ["Б", "LTE B7 · FDD", "15 МГц", "4T4R / 32", "6 Мбит/с / 512 кбит/с"],
       ["В", "NR n41 · TDD", "80 МГц", "64T64R / 128", "25 Мбит/с / 1 Мбит/с"]
