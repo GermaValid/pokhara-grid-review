@@ -22,10 +22,30 @@
 .ext-faq .report-table{overflow:auto}.ext-links a{display:inline-block;margin:4px 8px 4px 0;font-weight:600;color:#075bb9}
 @media(max-width:850px){.ext-track,.ext-map-workspace{grid-template-columns:1fr}.ext-explain{border-left:0;border-top:1px solid #dfe5ec;padding:18px 0 0}.ext-carousel{padding:16px}.ext-map{min-height:420px}.ext-map-control{max-height:400px}.extension-section{margin-top:44px}}
 
-/* One full carousel page at a time: slide the visual and its explanation together. */
-.ext-viewport{position:relative;min-width:0;overflow:hidden;isolation:isolate;touch-action:pan-y}
-.ext-slide{width:100%;min-width:0;box-sizing:border-box}
-.ext-slide-outgoing{position:absolute;inset:0 auto auto 0;pointer-events:none}
-.ext-sliding .ext-slide{will-change:transform}
-.ext-dots button{transition:width .6s cubic-bezier(.22,.61,.36,1),background .25s ease}
-@media(prefers-reduced-motion:reduce){.ext-dots button{transition:none}}
+
+/* Fixed-height, fixed-width carousel. Only the two pages move, never the outer layout. */
+.ext-carousel{overflow-anchor:none}
+.ext-viewport{position:relative;min-width:0;height:clamp(480px,65vh,640px);overflow:hidden;isolation:isolate;touch-action:pan-y}
+.ext-slide{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;box-sizing:border-box;align-items:stretch;transform:translate3d(0,0,0)}
+.ext-slide-outgoing{pointer-events:none}
+.ext-slide-moving .ext-slide{transition:transform 650ms cubic-bezier(.22,.61,.36,1) !important;will-change:transform}
+.ext-sliding .ext-slide{backface-visibility:hidden}
+.ext-slide .ext-visual,.ext-slide .ext-explain{min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.ext-slide .ext-visual{padding-right:8px}
+.ext-slide .ext-explain{padding-right:8px}
+.ext-dots{gap:0;flex-wrap:nowrap;padding:10px 12px;height:40px;box-sizing:content-box}
+.ext-dots button,.ext-dots button[aria-current=true]{display:grid;place-items:center;position:relative;width:clamp(26px,4vw,48px);height:32px;flex-shrink:0;background:transparent;transition:none}
+.ext-dots button::after{inset:0}
+.ext-dots button::before{content:"";width:8px;height:8px;border-radius:99px;background:#85888c;transition:width 550ms cubic-bezier(.22,.61,.36,1),background 250ms ease !important}
+.ext-dots button[aria-current=true]::before{width:min(36px,90%);background:#e8e9eb}
+.ext-counter{height:1.5em;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:850px){
+  .ext-viewport{height:clamp(490px,75vh,680px)}
+  .ext-slide{grid-template-columns:1fr;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+  .ext-slide .ext-explain{padding-top:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  /* The carousel is explicitly user-operated; retain a shorter, gentler transition. */
+  .ext-slide-moving .ext-slide{transition-duration:230ms !important;transition-timing-function:ease-out !important}
+  .ext-dots button::before{transition-duration:180ms !important}
+}

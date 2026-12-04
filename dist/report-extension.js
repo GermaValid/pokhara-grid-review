@@ -40,7 +40,6 @@ dots.setAttribute("role","group");
 dots.setAttribute("aria-label","Выбор таблицы или графика");
 counter.setAttribute("aria-live","polite");
 let active=-1,current=null,sliding=false,queued=null;
-const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
 const controls=views.map((v,i)=>{
   const b=el("button");b.type="button";b.title=v.title;
   b.setAttribute("aria-label",v.title);
@@ -59,36 +58,56 @@ function indicate(i){
   counter.textContent=(i+1)+" / "+views.length+" · "+views[i].title;
 }
 function select(i,direction){
-  const next=(i+views.length)%views.length;
+  const next=(i%views.length+views.length)%views.length;
   if(sliding){queued=next===active?null:{index:next,direction};return}
   if(next===active)return;
   const previous=current,dir=direction??(next>active?1:-1);
-  const oldHeight=viewport.getBoundingClientRect().height;
   const slide=makeSlide(next);
   active=next;current=slide;indicate(next);
-  if(!previous||reduced.matches||typeof slide.animate!=="function"){
+  if(!previous){
     viewport.replaceChildren(slide);return;
   }
   sliding=true;
   previous.inert=true;
   previous.setAttribute("aria-hidden","true");
   previous.classList.add("ext-slide-outgoing");
+  slide.inert=true;
+  // Put the incoming page outside the fixed viewport before starting the transition.
+  slide.style.transform="translate3d("+(dir*100)+"%,0,0)";
+  previous.style.transform="translate3d(0,0,0)";
   viewport.append(slide);
-  const newHeight=slide.getBoundingClientRect().height;
   viewport.classList.add("ext-sliding");
-  const timing={duration:600,easing:"cubic-bezier(.22,.61,.36,1)",fill:"both"};
-  const animations=[
-    previous.animate([{transform:"translate3d(0,0,0)"},{transform:"translate3d("+(-dir*100)+"%,0,0)"}],timing),
-    slide.animate([{transform:"translate3d("+(dir*100)+"%,0,0)"},{transform:"translate3d(0,0,0)"}],timing),
-    viewport.animate([{height:oldHeight+"px"},{height:newHeight+"px"}],timing)
-  ];
-  Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+  // Commit the starting transform to layout, even in browsers that batch DOM writes.
+  void slide.offsetWidth;
+  let completed=false,timer=0;
+  function finish(){
+    if(completed)return;
+    completed=true;
+    clearTimeout(timer);
+    slide.removeEventListener("transitionend",onEnd);
+    viewport.classList.remove("ext-slide-moving");
     previous.remove();
-    animations.forEach(a=>a.cancel());
+    slide.style.transform="";
+    slide.inert=false;
     viewport.classList.remove("ext-sliding");
     sliding=false;
     const pending=queued;queued=null;
     if(pending&&viewport.isConnected)select(pending.index,pending.direction);
+  }
+  function onEnd(e){
+    if(e.target===slide&&e.propertyName==="transform")finish();
+  }
+  slide.addEventListener("transitionend",onEnd);
+  requestAnimationFrame(()=>{
+    if(!viewport.isConnected){finish();return}
+    viewport.classList.add("ext-slide-moving");
+    // A second frame keeps the initial and final transforms in separate paints.
+    requestAnimationFrame(()=>{
+      if(!viewport.isConnected){finish();return}
+      previous.style.transform="translate3d("+(-dir*100)+"%,0,0)";
+      slide.style.transform="translate3d(0,0,0)";
+      timer=setTimeout(finish,850);
+    });
   });
 }
 function step(dir){
