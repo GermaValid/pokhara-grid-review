@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const network = byId("cell-network");
   const networkSource = byId("cell-network-source");
   let networkPoint;
-  const map = L.map("map", { zoomControl: false, maxZoom: 20, minZoom: 8, zoomSnap: .25, keyboard: true });
+  const map = L.map("map", { zoomControl: false, scrollWheelZoom: false, maxZoom: 20, minZoom: 8, zoomSnap: .25, keyboard: true });
   L.control.zoom({ position: "bottomleft", zoomInTitle: "Приблизить", zoomOutTitle: "Отдалить" }).addTo(map);
   L.control.scale({ position: "bottomleft", imperial: false }).addTo(map);
   map.attributionControl.setPrefix(false);
@@ -135,7 +135,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("pokhara:open-cell", event => {
     if (features.has(event.detail)) selectCell(event.detail, true);
   });
-  byId("overview").addEventListener("click", overview);
   byId("close-drawer").addEventListener("click", () => {
     selectCell(null);
     toggleDrawer(false);
