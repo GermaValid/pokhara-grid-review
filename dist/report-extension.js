@@ -29,6 +29,26 @@ if(n===9){push("Потери в точке причала",["Макросайт 
 return ret}
 function heatView(k,model,metric){const out=el("div");out.append(el("p","Загрузка расчётного поля…"));loadScenarios().then(scenarios=>{const s=scenarios.find(x=>x.key===k),f=fieldFor(s,model,new Set(s.sites.map(x=>x.id)),"all");const range=METRICS[metric].range,c=el("canvas",undefined,"ext-heat");c.width=c.height=s.size;c.setAttribute("aria-label",MODELS[model]+" "+METRICS[metric].name);c.setAttribute("role","img");const ctx=c.getContext("2d"),im=ctx.createImageData(s.size,s.size);const stops=[[40,73,165],[66,183,204],[243,213,76],[199,62,56]];for(let i=0;i<f[metric].length;i++){const v=Math.max(0,Math.min(.99999,(f[metric][i]-range[0])/(range[1]-range[0])))*3,j=Math.floor(v),t=v-j;for(let b=0;b<3;b++)im.data[4*i+b]=Math.round(stops[j][b]*(1-t)+stops[j+1][b]*t);im.data[4*i+3]=255}ctx.putImageData(im,0,0);out.replaceChildren(c,el("div",undefined,"ext-scale"));const rr=el("div",undefined,"ext-range");rr.append(el("span",range[0]+" "+METRICS[metric].unit),el("span",range[1]+" "+METRICS[metric].unit));out.append(rr,el("p",s.name+" · "+s.size+" × "+s.size+" · шаг "+s.step+" м"),el("p", "Доля точек выше порога SINR: "+(100*f.covered/(s.size*s.size)).toFixed(2)+"%"));}).catch(err=>out.replaceChildren(el("p","Поле недоступно: "+err.message,"ext-warning")));return out}
 function narrative(n,k){const box=el("div",undefined,"ext-narrative");const arr=reportSections[n].items.filter(p=>(p.role==="shared"||p.role===k)&&!p.sub.startsWith("9.2")&&!/^График |^Рисунок /.test(p.text));for(const p of arr){if(p.heading)box.append(el("h4",p.text));else box.append(el("p",p.text))}return box}
+/* Keep each result table on its own carousel page, with the original caption
+   as the visible heading. All numbers remain in report-extension-data.js. */
+const tableGuidance={
+  24:["Расчётная нагрузка в час пик по классам местности.","Трафик рассчитан для населения и структуры DL по условиям пункта 6.","На этой нагрузке основана потребность в ёмкости сети."],
+  25:["Число площадок LTE B8 по покрытию и пропускной способности.","Для каждого класса сопоставлены ограничения по покрытию и ёмкости.","Большее из двух требований определяет план сети."],
+  26:["Число площадок LTE B7 по покрытию и пропускной способности.","Для классов территории учтены сценарии 2026 и 2031 гг.","Сравнение показывает, когда нагрузка становится определяющей."],
+  27:["Число площадок NR n41 по покрытию и ёмкости.","Результаты для роли В сведены по классам и двум годам.","Для каждого класса выбирается большее число площадок."],
+  28:["Размещение физических площадок, установок и секторов.","В таблице сопоставлены классы местности и периоды планирования.","Одна физическая площадка может объединять несколько радиослоёв."],
+  29:["Покрытие LTE B8, LTE B7 и NR n41.","Площадь покрытия и доля населения приведены отдельно по годам.","Позволяет сопоставить охват слоёв без повторного подсчёта площадок."],
+  30:["Суммарная ёмкость сети и обслуженный спрос.","Для 2026 и 2031 гг. показаны расчётная и допустимая ёмкости.","Сопоставление со спросом показывает запас сети."],
+  31:["Влияние исходных параметров на число площадок.","Сравниваются варианты проникновения, покрытия, помех и оборудования.","Можно увидеть, какие допущения заметно влияют на план."]
+};
+function tableView(id){
+  return {
+    title:reportTables[id].caption,
+    tableOnly:true,
+    render:()=>table(id),
+    custom:tableGuidance[id]
+  };
+}
 const sectionSelections=new Map();
 function build(n,k){const holder=$("ext-content-"+n);if(!holder)return;
 const previousSelection=sectionSelections.get(n);
@@ -37,7 +57,13 @@ const wasOpen=!!previousDetails?.open;
 const previousNarrativeScroll=previousDetails?.querySelector(".ext-narrative")?.scrollTop||0;
 const previousVisualScroll=holder.querySelector(".ext-slide:not(.ext-slide-outgoing) .ext-visual")?.scrollTop||0;
 const previousExplainScroll=holder.querySelector(".ext-slide:not(.ext-slide-outgoing) .ext-explain")?.scrollTop||0;
-const ids=tables[n][k]||tables[n].shared||[];const views=[{title:"Таблицы и результаты",render:()=>{const v=el("div");ids.forEach(id=>v.append(table(id)));if(n===7){v.append(el("h3","Расчётные участки и площадки"),el("p","Семь площадок на роль, три сектора на площадку. Выберите визуализацию ниже."));}return v}},...chartViews(n,k)];
+const ids=tables[n][k]||tables[n].shared||[];
+// Section 7 starts with a coverage map, not an empty table page.
+// Sections 6 and 8 give every table an individually selectable page.
+const views=n===7?[]:(n===6||n===8)
+  ?ids.map(tableView)
+  :[{title:"Таблицы и результаты",render:()=>{const v=el("div");ids.forEach(id=>v.append(table(id)));return v}}];
+views.push(...chartViews(n,k));
 if(n===7)for(let model=0;model<3;model++)for(const metric of ["signal","sinr"]){const title=MODELS[model]+" · "+METRICS[metric].name;views.push({title,render:()=>heatView(k,model,metric),custom:[metric==="signal"?"Мощность наиболее сильного сектора на ресурсном блоке, дБм.":"Отношение мощности полезного сигнала к помехам и тепловому шуму, дБ.",model===2?"Потери Longley–Rice из данных 3D-карты репозитория. Рельеф этой карты отличается от GMTED2010 в исходном MATLAB Site Viewer.":model===1?"Параметры close-in: α = 3,908, d₀ = 9,79 м. Используются сохранённые потери без случайного затенения.":"Собственная модель потерь MATLAB, без случайного затенения. Используются сохранённые поля.",metric==="sinr"?"Показывает, где соседние сектора мешают приёму, даже если сигнал сильный.":"Помогает оценить дальность сигнала и выявить радиотени."]})}
 if(n===7){const a=link("Оригинальные графики и дополнительные проверки CloudRF / трассировки лучей",reportURL);a.target="_blank";const p=el("p");p.append(a);holder.replaceChildren(p)}else holder.replaceChildren();
 const card=el("div",undefined,"ext-carousel"),
@@ -57,7 +83,8 @@ const controls=views.map((v,i)=>{
 function makeSlide(i){
   const v=views[i],slide=el("div",undefined,"ext-track ext-slide"),
     visual=el("div",undefined,"ext-visual");
-  visual.append(el("h3",v.title),v.render());
+  if(!v.tableOnly)visual.append(el("h3",v.title));
+  visual.append(v.render());
   slide.append(visual,explanation(n,v.title,v.custom));
   return slide;
 }

@@ -662,3 +662,19 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
   font-size:.88rem;
   line-height:1.35;
 }
+
+
+/* Compact visible dots, generous real hit areas on touch screens.
+   Reuses the existing midnight-lilac palette and keyboard focus styling. */
+.ext-dots{
+  height:auto;
+  min-height:44px;
+  padding:4px 10px;
+}
+.ext-dots button,.ext-dots button[aria-current=true]{
+  width:40px;
+  height:44px;
+}
+@media(pointer:coarse){
+  .ext-dots button,.ext-dots button[aria-current=true]{width:44px;height:44px}
+}
