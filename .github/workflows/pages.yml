@@ -2,10 +2,11 @@ name: Deploy Pokhara to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, alt]
     paths:
       - 'dist/**'
       - '.github/workflows/pages.yml'
+      - 'scripts/extract_section7_images.py'
   workflow_dispatch:
 
 concurrency:
@@ -31,6 +32,8 @@ jobs:
           persist-credentials: false
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Extract original section 7 figures
+        run: python3 scripts/extract_section7_images.py
       - name: Upload the static site
         uses: actions/upload-pages-artifact@v4
         with:

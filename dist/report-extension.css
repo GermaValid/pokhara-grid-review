@@ -49,3 +49,5 @@
   .ext-slide-moving .ext-slide{transition-duration:230ms !important;transition-timing-function:ease-out !important}
   .ext-dots button::before{transition-duration:180ms !important}
 }
+
+.ext-report-chart{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin:0 auto}

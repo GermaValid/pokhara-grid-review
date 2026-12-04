@@ -76,7 +76,21 @@ const ids=tables[n][k]||tables[n].shared||[];
 // occupies its own slide, followed by the existing graphs.
 const views=n===7?[]:ids.map(tableView);
 views.push(...chartViews(n,k));
-if(n===7)for(let model=0;model<3;model++)for(const metric of ["signal","sinr"]){const title=MODELS[model]+" · "+METRICS[metric].name;views.push({title,render:()=>heatView(k,model,metric),custom:[metric==="signal"?"Мощность наиболее сильного сектора на ресурсном блоке, дБм.":"Отношение мощности полезного сигнала к помехам и тепловому шуму, дБ.",model===2?"Потери Longley–Rice из данных 3D-карты репозитория. Рельеф этой карты отличается от GMTED2010 в исходном MATLAB Site Viewer.":model===1?"Параметры close-in: α = 3,908, d₀ = 9,79 м. Используются сохранённые потери без случайного затенения.":"Собственная модель потерь MATLAB, без случайного затенения. Используются сохранённые поля.",metric==="sinr"?"Показывает, где соседние сектора мешают приёму, даже если сигнал сильный.":"Помогает оценить дальность сигнала и выявить радиотени."]})}
+if(n===7){
+  const graphNumbers={a:[[1,2],[7,8],[9,10]],b:[[3,4],[11,12],[13,14]],c:[[5,6],[15,16],[17,18]]};
+  for(let model=0;model<3;model++)for(const [metricIndex,metric] of ["signal","sinr"].entries()){
+    const num=graphNumbers[k][model][metricIndex];
+    const title=MODELS[model]+" · "+METRICS[metric].name;
+    views.push({title,render:()=>{
+      const img=el("img");
+      img.className="ext-report-chart";
+      img.alt="График 7."+num+". "+title;
+      img.src="./images/report7/graph-7-"+num+"."+(num>=15?"jpg":"png");
+      img.loading="lazy";
+      return img;
+    },custom:[metric==="signal"?"Карта мощности сигнала из исходного отчёта.":"Карта отношения сигнала к помехам и шуму из исходного отчёта.",model===2?"Результат MATLAB Site Viewer с моделью Longley–Rice.":model===1?"Результат MATLAB Site Viewer с моделью close-in.":"Результат собственной модели MATLAB.",metric==="sinr"?"Помогает обнаружить участки с сильными помехами.":"Помогает определить зоны уверенного приёма и радиотени."]});
+  }
+}
 holder.replaceChildren();
 const card=el("div",undefined,"ext-carousel"),
   viewport=el("div",undefined,"ext-viewport"),
