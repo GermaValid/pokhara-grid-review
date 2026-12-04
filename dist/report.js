@@ -37,6 +37,7 @@ function table(caption, headings, data, headerColumn = 0) {
     values.forEach((value, i) => {
       const cell = element(i === headerColumn ? "th" : "td");
       if (i === headerColumn) cell.scope = "row";
+      cell.dataset.label = headings[i] || "";
       if (typeof value === "string" || typeof value === "number") cell.textContent = value;
       else cell.append(value);
       row.append(cell);
