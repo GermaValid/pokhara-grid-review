@@ -2,7 +2,7 @@ name: Deploy Pokhara to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, alt]
     paths:
       - 'dist/**'
       - '.github/workflows/pages.yml'
